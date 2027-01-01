@@ -3,69 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#101418">
+<meta name="theme-color" content="#0f5c63">
+<title>Guia</title>
+<meta name="claude:search" content="Guia de viagem narrado por voz. Conta a história das cidades, rios, ferrovias e atrações do caminho conforme o carro avança, respeita velocidade e paradas, responde onde fica o próximo posto e hospital, tem modo cidade de Brasília, comandos de voz e simulação.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icone-192.png">
-<title>Guia</title>
-<meta name="claude:search" content="Guia de estrada narrado por voz para viagens de carro. Conta a história das cidades, rios, ferrovias e atrações do trajeto conforme o carro avança, respeitando velocidade e paradas, com modo cidade, comandos de voz e simulação. Tela escura com letras grandes.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23101418'/%3E%3Cpath d='M38 88 L47 12 L53 12 L62 88Z' fill='%23f2b33d'/%3E%3Cpath d='M49 20h2v10h-2zM49 40h2v12h-2zM49 62h2v14h-2z' fill='%23101418'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#eef3f1;--card:#ffffff;--ink:#13262b;--mute:#5d7177;--pri:#0f5c63;--pri2:#137a80;--sol:#f5b82e;--terra:#c8643b;--linha:#d9e3e1;--sombra:0 6px 20px rgba(15,60,66,.09)}
+@media (prefers-color-scheme:dark){:root{--bg:#0c2a2f;--card:#123a40;--ink:#eaf3f2;--mute:#9fb9bb;--pri:#1b8a91;--pri2:#23a0a8;--linha:#1f4b51;--sombra:0 6px 20px rgba(0,0,0,.25)}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;font:16px/1.5 system-ui,Roboto,sans-serif;background:#101418;color:#eef1f4}
-header{padding:14px 18px 6px;display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:760px;margin:0 auto}
-h1{font-size:20px;margin:0;color:#f2b33d;letter-spacing:.5px}
-.sub{font-size:13px;color:#8d98a5}
-.st{font-size:14px;color:#8d98a5;text-align:right}
-main{padding:8px 18px 24px;display:flex;flex-direction:column;gap:14px;max-width:760px;margin:0 auto}
-.card{background:#1a2027;border-radius:18px;padding:16px}
-.lbl{font-size:13px;color:#8d98a5}
-.prox{font-size:28px;font-weight:700;margin:4px 0 0;line-height:1.15}
-.dist{font-size:40px;font-weight:800;color:#f2b33d}
-.agora{font-size:19px;line-height:1.5;color:#dfe5ea;min-height:3em;margin-top:6px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-button{border:0;border-radius:16px;padding:16px 8px;min-height:60px;font-size:18px;font-weight:700;background:#26303a;color:#eef1f4;cursor:pointer}
-button.main{background:#f2b33d;color:#101418}button.fala{background:#2f6f4f;font-size:20px}button.stop{background:#5a2a2a}
-button:focus-visible{outline:3px solid #f2b33d}
-.opts{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;font-size:15px;color:#cfd6dd;margin-top:8px}
-select{background:#26303a;color:#eef1f4;border:0;border-radius:10px;padding:10px;font-size:16px;width:100%}
-#barra{height:8px;background:#26303a;border-radius:6px;overflow:hidden;margin-top:10px}#barra div{height:100%;width:0;background:#f2b33d}
-details summary{cursor:pointer;font-weight:700;color:#f2b33d}
-details li{margin:6px 0;color:#cfd6dd}
-.hide{display:none!important}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div><h1>GUIA</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div><div class="st"><div id="gps">parado</div><div id="som">som: não testado</div></div></header>
+<style>
+.topo{background:var(--pri);color:#fff;position:relative;overflow:hidden}
+.topo .in{max-width:760px;margin:0 auto;padding:18px 18px 0;position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px}
+.topo h1{font-size:40px;line-height:1;margin:0;font-weight:800;letter-spacing:-.5px}
+.topo .sub{opacity:.85;font-size:14px;margin-top:6px}
+.topo .st{font-size:13px;text-align:right;opacity:.9;white-space:nowrap}
+.topo .st b{display:inline-block;background:rgba(255,255,255,.16);border-radius:20px;padding:3px 10px;margin-bottom:4px;font-weight:700}
+.topo svg{display:block;width:100%;height:120px;margin-top:-10px}
+</style>
+<header class="topo">
+ <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
+ <div class="st"><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
+  <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
+  <path d="M0 96 C140 82 260 92 400 84 C540 76 680 90 800 82 L800 130 L0 130Z" fill="#2f8f68"/>
+  <path d="M396 84 L404 84 L520 130 L280 130Z" fill="#34464b"/>
+  <path d="M400 88 L400 130" stroke="#f5b82e" stroke-width="3" stroke-dasharray="7 8"/>
+  <path d="M398 84 L300 130 M402 84 L500 130" stroke="#eef3f1" stroke-width="1.5" opacity=".7"/>
+  <g fill="#1d5d47"><circle cx="150" cy="90" r="9"/><rect x="148" y="90" width="3" height="12"/><circle cx="190" cy="95" r="6"/><rect x="189" y="95" width="2" height="9"/>
+  <circle cx="610" cy="92" r="10"/><rect x="608" y="92" width="3" height="13"/><circle cx="655" cy="96" r="7"/><rect x="654" y="96" width="2" height="10"/><circle cx="90" cy="100" r="7"/><rect x="89" y="100" width="2" height="10"/></g>
+ </svg>
+</header>
+<style>
+main{max-width:760px;margin:0 auto;padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--sombra)}
+.lbl{font-size:13px;color:var(--mute);font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+button{font:inherit;border:0;border-radius:16px;padding:14px 10px;min-height:58px;font-size:17px;font-weight:700;background:var(--linha);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+button.pri{background:var(--pri);color:#fff}button.sol{background:var(--sol);color:#2b2205}button.stop{background:transparent;color:var(--terra);border:2px solid var(--terra)}
+.hide{display:none!important}
+</style>
 <main>
- <div class="g2" id="inicio"><button class="main" id="bviagem">VIAGEM</button><button id="bsim">SIMULAÇÃO</button></div>
+ <div class="g2" id="inicio"><button class="sol" id="bviagem" style="font-size:20px">Começar viagem</button><button class="pri" id="bsim">Simular no computador</button></div>
  <div id="btns" class="hide" style="display:flex;flex-direction:column;gap:12px">
-  <button class="fala" id="falar">Falar com o guia</button>
+  <button class="pri" id="falar" style="font-size:20px;min-height:66px">Falar com o guia</button>
   <div class="g3"><button id="pausa">Pausar</button><button id="rep">Repetir</button><button id="pula">Pular</button></div>
-  <div class="g2"><button id="bparada" class="hide">Simular parada (30 s)</button><button class="stop" id="parar">Parar</button></div>
+  <div class="g2"><button id="bparada" class="hide">Simular parada</button><button class="stop" id="parar">Encerrar</button></div>
  </div>
- <div class="card"><div class="lbl">Próxima cidade</div><div class="prox" id="prox">—</div><div class="dist" id="dist"></div><div id="barra"><div></div></div></div>
- <div class="card"><div class="lbl" id="agoraLbl">Narração</div><div class="agora" id="agora">Toque em VIAGEM para usar o GPS do celular, ou em SIMULAÇÃO para ouvir o trajeto com um carro virtual.</div></div>
- <div class="card"><div class="lbl">Ajustes</div><div class="opts">
+<style>
+.agora{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:end}
+.prox{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.3px}
+.dist{font-size:38px;font-weight:800;color:var(--pri2);line-height:1}
+#barra{grid-column:1/3;height:8px;background:var(--linha);border-radius:6px;overflow:hidden;margin-top:8px}#barra div{height:100%;width:0;background:var(--sol)}
+.narra{border-left:6px solid var(--sol)}
+.narra .txt{font-size:20px;line-height:1.55;margin-top:6px;min-height:3em}
+</style>
+ <div class="card agora"><div><div class="lbl">Próxima cidade</div><div class="prox" id="prox">Pontal → Brasília</div></div><div class="dist" id="dist"></div><div id="barra"><div></div></div></div>
+ <div class="card narra"><div class="lbl" id="agoraLbl">Narração</div><div class="txt" id="agora">Toque em Começar viagem para usar o GPS, ou em Simular para ouvir o caminho com um carro virtual.</div></div>
+<style>
+.rapidos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rapidos button{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);box-shadow:var(--sombra);font-size:15px;min-height:84px}
+.rapidos svg{width:28px;height:28px}
+.tel{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tel a{flex:1 1 30%;text-align:center;text-decoration:none;color:var(--ink);background:var(--bg);border-radius:12px;padding:10px 6px;font-weight:700;font-size:15px}
+.tel a span{display:block;font-size:22px;color:var(--terra)}
+</style>
+ <div class="rapidos">
+  <button id="qPosto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="10" height="18" rx="1.5"/><path d="M4 10h10M14 8l3 3v7a2 2 0 0 0 4 0V9l-3-3"/></svg>Próximo posto</button>
+  <button id="qHosp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Hospital</button>
+  <button id="qEmerg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Emergência</button>
+ </div>
+ <div class="card"><div class="lbl">Telefones de emergência, em qualquer cidade</div>
+  <div class="tel"><a href="tel:192"><span>192</span>SAMU</a><a href="tel:193"><span>193</span>Bombeiros</a><a href="tel:190"><span>190</span>Polícia</a><a href="tel:191"><span>191</span>PRF, nas BRs</a><a href="tel:199"><span>199</span>Defesa Civil</a></div></div>
+<style>
+details.card summary{cursor:pointer;font-weight:800;color:var(--pri2);list-style:none;font-size:17px}
+details.card summary::after{content:" ▾";color:var(--mute)}
+details li{margin:6px 0}
+.opts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;margin-top:12px;font-size:15px}
+select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--linha);border-radius:10px;padding:10px;font-size:16px;width:100%}
+.mini{font-size:13px;color:var(--mute)}
+</style>
+ <details class="card"><summary>Ajustes</summary><div class="opts">
   <span>Voz</span><select id="voz"></select>
   <span>Quanto contar</span><select id="estilo"><option value="leve">Leve: só o essencial</option><option value="normal">Normal</option><option value="completo">Guia completo</option></select>
   <span>Repetições</span><select id="novas"><option value="1">Só o que ainda não ouvi</option><option value="0">Contar tudo sempre</option></select>
   <span>Córregos sem nome</span><select id="semnome"><option value="1">Anunciar</option><option value="0">Pular</option></select>
   <span>Simulação</span><select id="vel"><option value="20">20× mais rápido</option><option value="60">60×</option><option value="150">150×</option></select>
- </div><p class="sub" id="prep"></p><button id="esquecer" style="min-height:44px;font-size:15px;padding:10px">Apagar histórico do que já ouvi</button></div>
- <div class="card"><details><summary>Comandos de voz</summary><ul>
-  <li>"Conte tudo" · "seja sucinto" · "normal"</li><li>"Passageiro novo": conta de novo o que você já ouviu</li><li>"Só novidades"</li>
-  <li>"Pausa" · "continua" · "repete" · "pula"</li><li>"Silêncio": fica quieto até a próxima cidade</li><li>"Quanto falta?"</li>
-  <li>Botões de mídia do volante: tocar/pausar, próxima faixa (pula) e faixa anterior (repete)</li></ul></details></div>
- <div class="card"><details><summary>Ideias para o futuro</summary><ul>
-  <li><b>Modo a pé:</b> celular no bolso e fone no ouvido, narrando enquanto se caminha pela cidade.</li>
-  <li><b>Levar a pé até um destino:</b> digita ou fala o endereço (a igreja da missa de domingo, o percurso do treino de sábado) e o guia conduz a pé, com as direções e, no caminho, as histórias do que se passa.</li>
-  <li><b>Perguntas livres com internet:</b> "que serra é essa?", "onde almoçar na próxima cidade?"</li>
+ </div><p class="mini" id="prep"></p><button id="esquecer" style="min-height:44px;font-size:15px">Apagar o histórico do que já ouvi</button></details>
+ <details class="card"><summary>Comandos de voz</summary><ul>
+  <li>"Onde tem posto?" · "hospital mais perto" · "telefones de emergência"</li>
+  <li>"Que serra é essa à direita?" · "quanto falta?"</li>
+  <li>"Conte tudo" · "seja sucinto" · "normal"</li><li>"Passageiro novo": conta de novo o que você já ouviu · "só novidades"</li>
+  <li>"Pausa" · "continua" · "repete" · "pula" · "silêncio" (até a próxima cidade)</li>
+  <li>Botões do volante: tocar/pausar, próxima faixa (pula), faixa anterior (repete)</li></ul></details>
+ <details class="card"><summary>Ideias para o futuro</summary><ul>
+  <li><b>Modo a pé:</b> celular no bolso e fone no ouvido, narrando enquanto se caminha.</li>
+  <li><b>Levar a pé até um endereço:</b> a igreja da missa de domingo, o percurso do treino de sábado, com as direções e as histórias do caminho.</li>
+  <li><b>Perguntas livres com internet</b> e, quando houver sinal, <b>trânsito à frente</b>, tempo e o que está aberto, guardando o que chegar.</li>
   <li><b>Palavra de ativação:</b> dizer "Guia…" sem tocar no celular.</li>
-  <li><b>Perfis por pessoa:</b> histórico separado do que cada um já ouviu.</li>
-  <li><b>Voz neural de estúdio:</b> áudios gravados na véspera com voz profissional.</li>
-  <li><b>Biblioteca de lugares:</b> tudo o que for pesquisado fica guardado para as próximas viagens.</li>
-  <li><b>Modo cidade</b> para outros destinos, além de Brasília.</li></ul></details></div>
+  <li><b>Perfis por pessoa</b>, <b>voz neural de estúdio</b> e <b>biblioteca de lugares</b> que cresce a cada viagem.</li>
+  <li><b>Restaurantes e pousadas</b> do caminho, e o <b>modo cidade</b> para outros destinos.</li></ul></details>
 </main>
 <script>
 const P=[
@@ -177,28 +223,47 @@ const DES=[
 {id:"chapeu",n:"Pedra Chapéu do Sol, em Cristalina",sla:-16.80,slo:-47.62,la:null,lo:null,
  aviso:"Em Cristalina, a uns sete quilômetros do centro, fica o Parque das Pedras.",
  t:"É lá que está a Pedra Chapéu do Sol, o bloco de trezentas e quarenta toneladas equilibrado há milhões de anos, cercado de inscrições rupestres. Na cidade, o Mercado do Cristal reúne as lojas de pedras brutas e lapidadas."},
-{id:"catetinho",n:"Catetinho",sla:-15.985,slo:-47.985,la:-15.9545,lo:-47.9905,
+{id:"catetinho",n:"Catetinho",sla:-15.975,slo:-47.987,la:-15.9476,lo:-47.9885,
  aviso:"Logo à frente, na própria BR-040, fica o Museu do Catetinho.",
  t:"O Catetinho foi a primeira residência de Juscelino na nova capital. Oscar Niemeyer desenhou, e a casa de madeira ficou pronta em apenas dez dias, em novembro de mil novecentos e cinquenta e seis. Por isso o apelido: Palácio de Tábuas. O nome é uma brincadeira com o Palácio do Catete, no Rio, então sede do governo. Em mil novecentos e cinquenta e nove, Tom Jobim e Vinicius de Moraes passaram dez dias hospedados lá."}
 ];
 // ---------- Modo cidade: Brasília ----------
-const CID={n:"Brasília",la:-15.80,lo:-47.88,r:18,pts:[
-{id:"bsb_plano",n:"O plano de Brasília",la:-15.87,lo:-47.965,r:2,t:"Antes de entrar, uma chave para se orientar. O plano de Lúcio Costa cruza dois eixos: o Eixo Monumental, com os palácios e ministérios, e o Eixo Rodoviário, que forma as asas Sul e Norte. É por isso que a cidade parece um avião, ou uma cruz, como o próprio Lúcio Costa descreveu. Nas asas ficam as superquadras, blocos de prédios sobre pilotis, cercados de verde. Os endereços seguem essa lógica: Sul ou Norte, número da quadra, bloco e apartamento."},
-{id:"bsb_parque",n:"Parque da Cidade",la:-15.8008,lo:-47.91,r:0.8,t:"Este é o Parque da Cidade, oficialmente Parque Dona Sarah Kubitschek, um dos maiores parques urbanos do país."},
-{id:"bsb_torre",n:"Torre de TV",la:-15.7905,lo:-47.8926,r:0.6,t:"Esta é a Torre de TV, projetada por Lúcio Costa. Tem mirante com vista do Eixo Monumental inteiro e, aos fins de semana, a tradicional feira de artesanato ao pé da torre."},
-{id:"bsb_jk",n:"Memorial JK",la:-15.7838,lo:-47.9132,r:0.6,t:"Aqui está o Memorial JK, projeto de Niemeyer inaugurado em mil novecentos e oitenta e um. Guarda o túmulo de Juscelino Kubitschek e objetos da vida dele. No alto, a estátua de JK acena para a cidade que ele mandou construir."},
-{id:"bsb_catedral",n:"Catedral",la:-15.7983,lo:-47.8756,r:0.5,t:"A Catedral de Brasília, de Niemeyer: dezesseis colunas de concreto curvas, que se abrem para o céu como mãos. Foi inaugurada em mil novecentos e setenta. Na entrada, as estátuas dos quatro evangelistas são de Alfredo Ceschiatti."},
-{id:"bsb_itamaraty",n:"Palácio do Itamaraty",la:-15.8009,lo:-47.8682,r:0.45,t:"O Palácio do Itamaraty, sede do Ministério das Relações Exteriores. É chamado de Palácio dos Arcos e parece flutuar sobre o espelho d'água, onde está a escultura Meteoro, de Bruno Giorgi."},
-{id:"bsb_congresso",n:"Congresso Nacional",la:-15.7997,lo:-47.8645,r:0.5,t:"O Congresso Nacional. As duas torres formam um H. A cúpula virada para cima é a Câmara dos Deputados, aberta, como símbolo da casa do povo. A cúpula virada para baixo é o Senado."},
-{id:"bsb_tres",n:"Praça dos Três Poderes",la:-15.8003,lo:-47.8616,r:0.45,t:"A Praça dos Três Poderes reúne o Congresso, o Palácio do Planalto e o Supremo Tribunal Federal. Ali estão a escultura Os Candangos, de Bruno Giorgi, homenagem aos trabalhadores que construíram a cidade, e o Panteão da Pátria."},
-{id:"bsb_alvorada",n:"Palácio da Alvorada",la:-15.793,lo:-47.8238,r:0.6,t:"O Palácio da Alvorada, residência oficial do presidente, à beira do Lago Paranoá. Foi o primeiro palácio de Brasília, inaugurado em mil novecentos e cinquenta e oito. As colunas dele viraram símbolo da cidade e aparecem até no brasão do Distrito Federal."},
+const CID={n:"Brasília",la:-15.80,lo:-47.88,r:20,pts:[
+{id:"bsb_plano",n:"O plano de Brasília",la:-15.87,lo:-47.965,r:2,t:"Antes de entrar, uma chave para se orientar. O plano de Lúcio Costa cruza dois eixos: o Eixo Monumental, com os palácios e ministérios, e o Eixo Rodoviário, que forma as asas Sul e Norte. Por isso a cidade parece um avião. Nas asas ficam as superquadras, blocos de prédios sobre pilotis, cercados de verde. Os endereços seguem essa lógica: Sul ou Norte, número da quadra, bloco e apartamento. Lúcio Costa dizia que a cidade tem quatro escalas: a monumental, a residencial, a gregária, do centro e da rodoviária, e a bucólica, das áreas verdes."},
+{id:"bsb_parque",n:"Parque da Cidade",la:-15.8008,lo:-47.91,r:0.8,t:"Este é o Parque da Cidade, oficialmente Parque Dona Sarah Kubitschek, um dos maiores parques urbanos do país. É o quintal dos brasilienses para caminhar, pedalar e correr."},
+{id:"bsb_torre",n:"Torre de TV",la:-15.7907,lo:-47.893,r:0.6,t:"Esta é a Torre de TV, projetada por Lúcio Costa. Do mirante se vê o Eixo Monumental inteiro, dos palácios até o Memorial JK. Aos fins de semana, a feira de artesanato ao pé da torre é uma tradição da cidade."},
+{id:"bsb_cruzeiro",n:"Praça do Cruzeiro",la:-15.7836,lo:-47.9153,r:0.4,t:"Aqui é a Praça do Cruzeiro, um dos pontos mais altos do Plano Piloto. Foi neste lugar que se celebrou a primeira missa de Brasília, em três de maio de mil novecentos e cinquenta e sete, quando a cidade ainda era só um canteiro de obras."},
+{id:"bsb_jk",n:"Memorial JK",la:-15.7842,lo:-47.9134,r:0.5,t:"O Memorial JK, projeto de Niemeyer inaugurado em mil novecentos e oitenta e um. Guarda o túmulo de Juscelino Kubitschek e objetos da vida dele. No alto, a estátua de JK acena para a cidade que ele mandou construir. Ao lado fica o Memorial dos Povos Indígenas, de forma circular, inspirado nas aldeias."},
+{id:"bsb_militar",n:"Catedral Militar Rainha da Paz",la:-15.7808,lo:-47.9242,r:0.4,t:"Esta é a Catedral Militar Rainha da Paz, outra igreja desenhada por Oscar Niemeyer, no Setor Militar Urbano."},
+{id:"bsb_estadio",n:"Estádio Mané Garrincha",la:-15.7835,lo:-47.8994,r:0.5,t:"O Estádio Mané Garrincha, reconstruído para a Copa do Mundo de dois mil e quatorze. O nome homenageia o craque da seleção campeã de cinquenta e oito e sessenta e dois."},
+{id:"bsb_rodoviaria",n:"Rodoviária do Plano Piloto",la:-15.7939,lo:-47.8828,r:0.4,t:"A Rodoviária do Plano Piloto fica exatamente no cruzamento dos dois eixos, o coração do desenho de Lúcio Costa. Para construí-la, a terra tirada daqui foi levada de caminhão até a Praça dos Três Poderes, elevando o terreno para que toda a Esplanada ficasse à vista. Por ela passa gente de todo o Distrito Federal."},
+{id:"bsb_teatro",n:"Teatro Nacional",la:-15.7919,lo:-47.8803,r:0.4,t:"O Teatro Nacional Cláudio Santoro, de Niemeyer, em forma de pirâmide cortada. As paredes laterais são cobertas de blocos em relevo desenhados por Athos Bulcão."},
+{id:"bsb_museu",n:"Museu Nacional e Biblioteca",la:-15.797,lo:-47.879,r:0.45,t:"À esquerda e à direita, o Conjunto Cultural da República: a cúpula branca do Museu Nacional e o prédio da Biblioteca Nacional de Brasília. Os dois foram inaugurados em quinze de dezembro de dois mil e seis, dia do aniversário de Oscar Niemeyer, autor do projeto."},
+{id:"bsb_catedral",n:"Catedral",la:-15.7983,lo:-47.8756,r:0.4,t:"A Catedral de Brasília, de Niemeyer: dezesseis colunas de concreto curvas, que se abrem para o céu como mãos. Foi inaugurada em mil novecentos e setenta. Na entrada, as estátuas dos quatro evangelistas são de Alfredo Ceschiatti."},
+{id:"bsb_esplanada",n:"Esplanada dos Ministérios",la:-15.7978,lo:-47.8705,r:0.35,t:"Agora estamos na Esplanada dos Ministérios: os blocos iguais, enfileirados dos dois lados, abrigam os ministérios do governo federal, e o gramado central leva o olhar até o Congresso."},
+{id:"bsb_itamaraty",n:"Palácio do Itamaraty",la:-15.8009,lo:-47.8682,r:0.35,t:"O Palácio do Itamaraty, sede do Ministério das Relações Exteriores. É chamado de Palácio dos Arcos e parece flutuar sobre o espelho d'água, onde está a escultura Meteoro, de Bruno Giorgi."},
+{id:"bsb_congresso",n:"Congresso Nacional",la:-15.7997,lo:-47.8642,r:0.4,t:"O Congresso Nacional. As duas torres formam um H. A cúpula virada para cima é a Câmara dos Deputados, aberta, como símbolo da casa do povo. A cúpula virada para baixo é o Senado."},
+{id:"bsb_tres",n:"Praça dos Três Poderes",la:-15.8008,lo:-47.8614,r:0.4,t:"A Praça dos Três Poderes reúne o Congresso, o Palácio do Planalto, onde trabalha o presidente, e o Supremo Tribunal Federal. Ali estão a escultura Os Candangos, de Bruno Giorgi, homenagem aos trabalhadores que construíram a cidade, e o Panteão da Pátria, em homenagem a Tancredo Neves."},
+{id:"bsb_jaburu",n:"Palácio do Jaburu",la:-15.7964,lo:-47.8331,r:0.4,t:"À beira do lago, o Palácio do Jaburu, residência oficial do vice-presidente da República."},
+{id:"bsb_alvorada",n:"Palácio da Alvorada",la:-15.7925,lo:-47.8221,r:0.5,t:"O Palácio da Alvorada, residência oficial do presidente, à beira do Lago Paranoá. Foi o primeiro palácio de Brasília, inaugurado em mil novecentos e cinquenta e oito. As colunas dele viraram símbolo da cidade e aparecem até no brasão do Distrito Federal."},
+{id:"bsb_ermida",n:"Ermida Dom Bosco",la:-15.7975,lo:-47.8089,r:0.4,t:"A Ermida Dom Bosco, pequena capela à beira do Lago Paranoá em homenagem ao santo que sonhou com uma terra prometida nesta região. É um dos lugares preferidos dos brasilienses para ver o pôr do sol."},
+{id:"bsb_barragem",n:"Barragem do Paranoá",la:-15.7998,lo:-47.7848,r:0.5,t:"A barragem do Paranoá. O lago é artificial: Juscelino inaugurou a barragem em doze de setembro de mil novecentos e cinquenta e nove, no dia do aniversário dele. Um dos objetivos era aumentar a umidade do ar, porque Brasília é muito seca. Quando as águas subiram, cobriram a Vila Amaury, onde moravam milhares de operários da construção. Ela continua lá no fundo."},
 {id:"bsb_ponte",n:"Ponte JK",la:-15.8227,lo:-47.8296,r:0.6,t:"A Ponte JK, inaugurada em dois mil e dois, com três arcos que cruzam o tabuleiro sobre o Lago Paranoá."},
-{id:"bsb_dombosco",n:"Santuário Dom Bosco",la:-15.8067,lo:-47.8965,r:0.45,t:"O Santuário Dom Bosco. Em mil oitocentos e oitenta e três, o padre italiano João Bosco sonhou com uma terra prometida entre os paralelos quinze e vinte, onde nasceria uma grande civilização. Brasília o adotou como padroeiro. Por dentro, os vitrais em tons de azul fazem a igreja parecer um céu."},
-{id:"bsb_igrejinha",n:"Igrejinha",la:-15.8118,lo:-47.8937,r:0.4,t:"A Igrejinha Nossa Senhora de Fátima, na 307 Sul, de mil novecentos e cinquenta e oito. Foi um dos primeiros templos da cidade, tem forma de chapéu de freira e azulejos de Athos Bulcão."}
+{id:"bsb_pontao",n:"Pontão do Lago Sul",la:-15.8254,lo:-47.8733,r:0.45,t:"O Pontão do Lago Sul, área de lazer à beira d'água, com restaurantes, deques e uma das vistas mais bonitas do lago e da Ponte JK."},
+{id:"bsb_dombosco",n:"Santuário Dom Bosco",la:-15.8006,lo:-47.8948,r:0.35,t:"O Santuário Dom Bosco. Em mil oitocentos e oitenta e três, o padre italiano João Bosco sonhou com uma terra prometida entre os paralelos quinze e vinte, onde nasceria uma grande civilização. Brasília o adotou como padroeiro. Por dentro, os vitrais em tons de azul fazem a igreja parecer um céu."},
+{id:"bsb_igrejinha",n:"Igrejinha",la:-15.814,lo:-47.9038,r:0.35,t:"A Igrejinha Nossa Senhora de Fátima, na 307 Sul, de mil novecentos e cinquenta e oito. Foi um dos primeiros templos da cidade, tem forma de chapéu de freira e azulejos de Athos Bulcão."},
+{id:"bsb_tbv",n:"Templo da Boa Vontade",la:-15.8275,lo:-47.9258,r:0.45,t:"O Templo da Boa Vontade, na 915 Sul, inaugurado em vinte e um de outubro de mil novecentos e oitenta e nove. É uma pirâmide de sete faces e, no topo, tem um cristal de quartzo de uns vinte e um quilos, comprado em Cristalina, a cidade dos cristais por onde passamos na estrada."},
+{id:"bsb_aguamineral",n:"Parque Nacional de Brasília",la:-15.7439,lo:-47.9394,r:1.2,t:"O Parque Nacional de Brasília, conhecido como Água Mineral, pelas piscinas de água corrente que vem das nascentes. É uma grande área de Cerrado preservado dentro do Distrito Federal."},
+{id:"bsb_digital",n:"Torre de TV Digital",la:-15.6993,lo:-47.8296,r:1,t:"Lá no alto está a Torre de TV Digital, a Flor do Cerrado, o último projeto de Oscar Niemeyer construído. Foi inaugurada em vinte e um de abril de dois mil e doze, tem duas cúpulas de vidro e um mirante com vista da cidade inteira."}
 ]};
 // trajeto do passeio simulado por Brasília
-const TOUR=["bsb_parque","bsb_torre","bsb_jk","bsb_catedral","bsb_itamaraty","bsb_congresso","bsb_tres","bsb_alvorada","bsb_ponte","bsb_dombosco","bsb_igrejinha"];
+const TOUR=["bsb_parque","bsb_torre","bsb_cruzeiro","bsb_jk","bsb_militar","bsb_estadio","bsb_rodoviaria","bsb_teatro","bsb_museu","bsb_catedral","bsb_esplanada","bsb_itamaraty","bsb_congresso","bsb_tres","bsb_jaburu","bsb_alvorada","bsb_ermida","bsb_barragem","bsb_ponte","bsb_pontao","bsb_dombosco","bsb_igrejinha","bsb_tbv"];
 
+const POSTOS_RT=[[-18.89155, -48.25619, "BR", "", ""], [-16.00391, -47.9868, "Posto Original", "", ""], [-15.99263, -47.98746, "Ipiranga", "", ""], [-15.88003, -48.06165, "", "", ""], [-16.12534, -47.96239, "BR", "", ""], [-16.13408, -47.95464, "BR", "", ""], [-16.09467, -47.98208, "Ipiranga", "Posto Ipiranga", ""], [-16.11282, -47.9704, "Ipiranga", "", ""], [-16.09049, -47.98312, "Ipiranga", "Posto Ipiranga", ""], [-16.28629, -47.85498, "", "", ""], [-16.71966, -47.65561, "", "", ""], [-21.22602, -47.76025, "Shell", "", ""], [-18.88666, -48.26175, "", "", ""], [-18.89665, -48.24681, "Posto Kung Fu", "", ""], [-19.62742, -48.01523, "", "", ""], [-16.08579, -47.98603, "V-TEX", "", ""], [-17.6353, -47.76802, "Posto Planet", "", ""], [-19.77684, -47.94498, "Ipiranga", "Posto Milani", ""], [-17.97377, -47.79558, "Posto Eldorado", "", ""], [-16.01963, -47.98187, "Ipiranga", "", ""], [-19.7776, -47.92956, "BR", "Posto Prodoeste", ""], [-19.77868, -47.95811, "", "", ""], [-19.77726, -47.92687, "Shell", "Posto Shell", ""], [-16.069, -47.98541, "Independent", "Posto de Gasolina Mais Você", ""], [-18.90358, -48.23306, "Posto BH", "", "24/7"], [-21.18973, -47.75817, "Petroguia", "", ""], [-21.13671, -47.76117, "", "", ""], [-21.13715, -47.7607, "", "", ""], [-17.62632, -47.77366, "Posto de Combustível", "", ""], [-16.99221, -47.75281, "Petrobrás", "", ""], [-16.76371, -47.61316, "Petrobrás", "", ""], [-16.76973, -47.61781, "Posto Lammar", "", ""], [-18.66174, -48.16173, "Posto Brasileirão", "", ""], [-16.14736, -47.94415, "Posto Mais Você", "", ""], [-16.14639, -47.94325, "Posto Masut", "", ""], [-19.77756, -47.92999, "BR", "Posto Prodoeste", ""], [-18.67088, -48.17826, "Coopdisel", "", ""], [-18.66387, -48.17062, "Sombra", "", ""], [-19.77634, -47.92671, "Shell", "Posto Shell", ""], [-15.93829, -48.04185, "", "", ""], [-15.93978, -48.0405, "", "", ""], [-15.94311, -48.03841, "", "", ""], [-15.96238, -48.02254, "Larco", "Posto Viaduto Gama", ""], [-16.06061, -47.98391, "Posto Ipiranga", "", "24/7"], [-16.74926, -47.60788, "BR", "Posto JK", ""], [-16.62189, -47.74947, "Posto 81", "", ""], [-16.24498, -47.90554, "", "", ""], [-16.14838, -47.94137, "BR", "", ""], [-20.89772, -47.89378, "", "", ""], [-20.89932, -47.89225, "Posto São Judas 02", "", ""], [-19.81129, -47.89868, "", "", ""], [-19.80524, -47.9045, "", "", ""], [-15.90131, -48.05546, "", "", ""], [-21.10314, -47.78796, "Ipiranga", "", ""], [-21.1019, -47.78697, "Posto Graal Trevo", "", ""], [-20.70436, -47.89159, "Posto Compre Bem", "", ""], [-16.49885, -47.81209, "", "", ""], [-20.1576, -47.78813, "", "", ""], [-20.53357, -47.84652, "", "", ""], [-20.04758, -47.78066, "Shell", "Posto do Japão", ""], [-20.09485, -47.79031, "", "", ""], [-20.34967, -47.8138, "", "", ""], [-20.45925, -47.8362, "", "", ""], [-20.4414, -47.8362, "Posto Algodoeira", "", ""], [-20.69755, -47.89233, "Posto São José", "", ""], [-16.23543, -47.91154, "BR", "", ""], [-16.22198, -47.91553, "BR", "", ""], [-19.76476, -47.97468, "", "", ""], [-18.68098, -48.17944, "Ipiranga", "Posto Mineirão", ""], [-18.89876, -48.24323, "", "", ""], [-19.01482, -48.20881, "Décio Uberlândia", "", ""], [-19.94119, -47.81229, "", "", ""], [-19.88303, -47.85203, "", "", ""], [-18.82103, -48.24936, "Posto Décio Buriti (Caminhões)", "", ""], [-18.82136, -48.2489, "Posto Décio Buriti (Carros)", "", ""], [-21.24116, -47.75734, "Shell", "Posto Bandeirantes Pena Verde", ""], [-16.34488, -47.83611, "", "", ""], [-20.68236, -47.88764, "", "", ""], [-20.64403, -47.88031, "", "", ""], [-16.71966, -47.65555, "", "", ""], [-16.17225, -47.92899, "", "", ""], [-18.16812, -47.91952, "Comboio", "", ""], [-19.29292, -48.11521, "Posto Cinquentão", "", ""], [-15.95407, -48.03211, "BR", "Rodobelo", ""], [-19.34304, -48.0942, "BR", "", ""], [-18.94462, -48.21931, "Posto Irati", "", ""], [-18.8641, -48.25518, "Posto Caxuxa Tapajós", "", ""], [-20.42694, -47.83142, "Ipiranga", "", ""], [-15.90753, -48.05123, "BR", "", ""], [-16.0749, -47.98638, "BR", "", ""], [-16.05955, -47.98242, "Ipiranga", "", ""], [-16.05753, -47.98202, "BR", "", "24/7"], [-16.05481, -47.98296, "", "", ""], [-16.06331, -47.98299, "Shell", "Posto Shell", "24/7"], [-16.07817, -47.98681, "BR", "", ""], [-19.78811, -47.91557, "BR", "Posto Zebu", ""], [-18.89186, -48.25575, "Ipiranga", "", ""], [-18.18147, -47.94186, "Ipiranga", "Posto JK", ""], [-18.17352, -47.92939, "Infinity Catalão", "", ""], [-18.92505, -48.21882, "BR", "Posto Jardim Novo Mundo", ""]];
+const POSTOS_BSB=[[-15.7853, -47.9397, "BR"], [-15.8315, -47.8132, "Posto Petrobras"], [-15.8418, -47.877, "BR"], [-15.7898, -47.886, "BR"], [-15.8676, -47.962, "Petrobrás"], [-15.7944, -47.8889, "Posto Imperial"], [-15.7279, -47.8713, "QI6"], [-15.7275, -47.872, "QI3"], [-15.7728, -47.8851, "BR"], [-15.7964, -47.9125, ""], [-15.8279, -47.8882, ""], [-15.8533, -47.955, ""], [-15.856, -47.9562, ""], [-15.7894, -47.8496, "Melhor"], [-15.8155, -47.8996, "Auto Lus"], [-15.7543, -47.8872, ""], [-15.7683, -47.8786, ""], [-15.8698, -47.9342, "BR"], [-15.742, -47.8911, ""], [-15.7499, -47.8876, "Shell"], [-15.7558, -47.8857, "Ipiranga"], [-15.7606, -47.8851, "Shell"], [-15.762, -47.933, ""], [-15.7668, -47.8865, "Shell"], [-15.7692, -47.8859, "Shell"], [-15.7785, -47.8772, "BR"], [-15.7881, -47.8916, "BR"], [-15.8017, -47.9711, ""], [-15.8231, -47.9084, "Jarjour"], [-15.8247, -47.9176, "Ipiranga"], [-15.8268, -47.9136, "BR"], [-15.8435, -47.871, ""], [-15.8492, -47.9068, ""], [-15.8582, -47.912, "BR"], [-15.8586, -47.9284, ""], [-15.7503, -47.9243, "Shell"], [-15.7789, -47.8875, "Shell"], [-15.7452, -47.8933, "Posto 314 Norte"], [-15.8204, -47.8465, "Ipiranga"], [-15.8676, -47.9242, "Shell"], [-15.8208, -47.8052, "Posto Melhor QI 28"], [-15.7607, -47.8884, "Posto 309 Norte"], [-15.7727, -47.8777, "BR"], [-15.7608, -47.8743, "BR"], [-15.7227, -47.8909, "BR"], [-15.7933, -47.8925, "Posto da Torre"], [-15.8043, -47.8925, "BR"], [-15.812, -47.9003, "BR"], [-15.8213, -47.9128, "BR"], [-15.8275, -47.9215, "Shell"], [-15.8285, -47.9228, "Posto dos Anões"], [-15.803, -47.8916, "BR"], [-15.8095, -47.8876, "BR"], [-15.8191, -47.8975, "Shell"], [-15.8269, -47.9084, ""], [-15.8231, -47.9031, "BR"], [-15.8304, -47.9132, "BR"], [-15.8307, -47.919, "BR"], [-15.8348, -47.9193, "BR"], [-15.7815, -47.8842, "BR"], [-15.7548, -47.8827, "BR"], [-15.74, -47.8874, "BR"], [-15.7553, -47.8902, "Posto Fratelli 311 Norte"], [-15.7731, -47.8818, "Ipiranga"], [-15.7795, -47.8803, "BR"], [-15.8442, -47.8918, "Gasol QI 5"], [-15.8064, -47.969, "BR"], [-15.7879, -47.9152, "BR"], [-15.8303, -47.8759, ""], [-15.849, -47.8559, "Petrobras"], [-15.8428, -47.8479, "Petrobras"], [-15.8322, -47.8685, "Petrobras"], [-15.8057, -47.9508, "Shell"], [-15.7991, -47.9358, "BR"], [-15.8319, -47.9742, "BR"], [-15.8451, -47.9663, "BR"], [-15.7968, -47.9463, "BR"], [-15.7778, -47.9104, "BR"], [-15.8586, -47.8309, "Ipiranga"], [-15.8169, -47.9067, "BR"], [-15.809, -47.9521, "BR"], [-15.7353, -47.9014, "Shell"], [-15.762, -47.8837, "BR"], [-15.7687, -47.8817, "Jar Jour"], [-15.8182, -47.9564, "BR"], [-15.7969, -47.9672, "Petrobras"], [-15.8722, -47.9732, "Posto San Remi"], [-15.865, -47.962, "Shell"], [-15.803, -47.9315, "BR"], [-15.7608, -47.7811, "BR"], [-15.7638, -47.7844, "Rede Melhor"], [-15.8135, -47.9022, "Shell"], [-15.8382, -47.8371, "Auto Posto JK"], [-15.8575, -47.8637, "Petrobras"], [-15.7667, -47.8832, "BR"], [-15.8145, -47.8923, "BR"], [-15.7477, -47.8466, "Petrobras"], [-15.8507, -47.9555, "Ipiranga"], [-15.8497, -47.9541, "BR"], [-15.8487, -47.9551, "Shell"], [-15.7927, -47.9449, ""], [-15.8695, -47.9724, "Shell"], [-15.8705, -47.9741, "BR"], [-15.8076, -47.952, "BR"], [-15.7468, -47.9145, "Wave"], [-15.8311, -47.921, "Shell"], [-15.8198, -47.9108, "BR"], [-15.8193, -47.9049, "BR"], [-15.8175, -47.8956, "BR"], [-15.8089, -47.8968, ""], [-15.815, -47.8975, "Shell"], [-15.8105, -47.8927, "Ipiranga"], [-15.8064, -47.8902, "BR"], [-15.7398, -47.9142, "Ipiranga"], [-15.766, -47.8792, "BR"], [-15.8055, -47.8883, "BR"], [-15.7747, -47.8807, "Ipiranga"]];
+const HOSP_RT=[[-16.76241, -47.61079, "Hospital Municipal de Cristalina", "h", "", ""], [-21.17614, -47.79118, "Unidade de Pronto Atendimento", "c", "yes", ""], [-16.05911, -47.98355, "Hospital Nossa Senhora Aparecida", "h", "", ""], [-20.33687, -47.78847, "Santa Casa de Ituverava", "h", "", ""], [-20.33612, -47.79641, "Hospital e Maternidade de Ituverava", "h", "", ""], [-18.65052, -48.19326, "Hospital Santo Antônio", "h", "", "+55 34 3249 1400"], [-18.91396, -48.28762, "UAI Martins", "h", "", ""], [-21.20096, -47.78001, "Hospital Electro Bonini", "h", "", ""], [-16.14392, -47.96222, "Hospital Do Jardim Ingá", "h", "", ""], [-16.14758, -47.95931, "UPA Jardim Ingá", "h", "", ""], [-16.11047, -47.93349, "Hospital Particular de Cidade Ocidental", "h", "", ""], [-16.25159, -47.9511, "Hospital Santa Luzia", "h", "", ""], [-18.90611, -48.24652, "UAI Tibery", "h", "yes", ""], [-18.91832, -48.18524, "UAI Morumbi", "h", "yes", ""], [-16.05803, -48.00666, "Hospital Municipal de Valparaíso de Goiás", "h", "", ""], [-18.95076, -48.24782, "Hospital e Maternidade Municipal Dr. Odelmo Leão Carneiro", "h", "", ""], [-18.92776, -48.23836, "Madrecor", "h", "", ""], [-15.85339, -48.07341, "Hospital Regional de Samambaia", "h", "", ""], [-18.91409, -48.28561, "Hospital Santa Genoveva", "h", "", "+55 34 3277 9000"], [-18.8821, -48.25954, "Hospital de Clínicas da UFU", "h", "yes", ""], [-18.91259, -48.27507, "Hospital do Triângulo", "h", "", ""], [-19.7491, -47.93127, "Hospital da Criança", "h", "", ""], [-19.75577, -47.93075, "Hospital de Clínicas da UFTM", "h", "", ""], [-21.20095, -47.79649, "Pronto Socorro da COCLândia", "h", "", ""], [-20.72414, -47.89089, "Hospital Beneficente Santo Antônio, Orlândia", "h", "yes", "+55 16 3820 4200"], [-21.20002, -47.78685, "Hospital Ribeirânia", "h", "", ""], [-18.8815, -48.2607, "Pronto Socorro da UFU", "h", "", ""], [-21.02834, -48.03755, "Santa Casa de Misericórdia de Pontal", "h", "", "+55 16 3953 1716"], [-18.16299, -47.94374, "Santa Casa de Misericórdia de Catalão", "h", "yes", ""], [-15.86056, -48.04154, "Hospital Santa Marta", "h", "yes", "+55 61 3451 3000"], [-20.5833, -47.85779, "UPA de São Joaquim da Barra", "h", "yes", ""], [-21.18866, -47.80459, "Hospital São Lucas", "h", "", "+55 16 4009 0020"], [-16.10999, -47.93687, "Hospital Público de Cidade Ocidental", "h", "", ""], [-15.83672, -48.06042, "Hospital São Vicente de Paulo", "h", "yes", ""], [-21.17031, -47.80285, "Hospital Santa Lydia", "h", "yes", "+55 16 3605 4848"], [-18.92003, -48.28117, "Hospital e Maternidade Santa Clara", "h", "", ""], [-19.75648, -47.93219, "Hospital Unimed Uberaba", "h", "", ""], [-19.75506, -47.94225, "UPA de Uberaba", "h", "yes", "+55 34 3333 2901"], [-18.64649, -48.19691, "UPA de Araguari", "h", "yes", ""], [-18.1693, -47.94636, "Hospital Nasr Faiad", "h", "", "+55 64 3411 2211"], [-18.95942, -48.23568, "UAI São Jorge", "h", "", ""], [-18.64854, -48.15716, "Hospital Universitário Sagrada Família", "h", "yes", ""], [-19.76405, -47.96167, "Hospital Mário Palmério", "h", "yes", "+55 34 3352-1700"], [-18.17081, -47.95226, "Hospital e Maternidade São Nicolau", "h", "yes", ""], [-18.92953, -48.24446, "UAI Pampulha", "h", "", ""], [-18.89135, -48.28579, "UAI Roosevelt", "h", "", ""]];
+const HOSP_BSB=[[-15.78495, -47.88285, "Hospital Regional da Asa Norte, HRAN", "h", "yes", ""], [-15.80031, -47.88858, "Hospital de Base do Distrito Federal", "h", "yes", ""], [-15.77173, -47.87361, "Hospital Universitário de Brasília", "h", "yes", ""], [-15.82796, -47.92999, "Hospital Santa Lúcia", "h", "yes", ""], [-15.82697, -47.93045, "Hospital Santa Luzia", "h", "yes", ""], [-15.84563, -47.88211, "Hospital Brasília", "h", "yes", ""], [-15.84177, -47.8857, "Hospital Daher", "h", "yes", ""], [-15.82022, -47.92645, "Hospital Planalto", "h", "yes", ""], [-15.81328, -47.91244, "Hospital Alvorada", "h", "yes", ""], [-15.73564, -47.8955, "Hospital Santa Lúcia Prontonorte", "h", "yes", ""], [-15.78144, -47.78173, "Hospital da Região Leste", "h", "yes", ""], [-15.81499, -47.91486, "Hospital Naval de Brasília", "h", "yes", ""], [-15.82791, -47.92855, "Pronto Atendimento Infantil, PAI", "h", "yes", ""], [-15.8238, -47.89711, "Hospital Materno Infantil de Brasília", "h", "", ""], [-15.80222, -47.9355, "Hospital das Forças Armadas", "h", "", ""], [-15.75831, -47.91754, "Hospital da Criança de Brasília", "h", "", ""], [-15.84705, -47.88303, "Victoria Medical Center", "h", "yes", ""]];
+window.NAT=[[-19.5846, -48.0055, "o Pico da Galga, com 974 metros, na Serra da Galga, onde apareceram fósseis de dinossauros durante a duplicação da BR-050", "peak"], [-17.7842, -47.7656, "a Serra do Facão", "ridge"], [-16.6908, -47.7648, "a Serra dos Topázios", "ridge"], [-20.0448, -47.7147, "a Represa de Igarapava, no Rio Grande", "water"], [-18.41, -47.7753, "o lago da usina de Emborcação, no Rio Paranaíba", "water"], [-15.7915, -47.846, "o Lago Paranoá", "water"], [-16.4444, -47.7854, "o reservatório da pequena usina São Bartolomeu", "water"], [-16.5926, -47.8142, "o reservatório da pequena usina Gameleira", "water"], [-19.0181, -48.2694, "a Represa do Bom Jardim", "water"]];
 {
 const $=id=>document.getElementById(id);
 const R=Math.PI/180;
@@ -233,7 +298,7 @@ const ROTA=LUG.map(l=>[l.la,l.lo]);
 function distRota(la,lo){let best=1e9;for(let i=1;i<ROTA.length;i++){const[a1,b1]=ROTA[i-1],[a2,b2]=ROTA[i];let f=((la-a1)*(a2-a1)+(lo-b1)*(b2-b1))/(((a2-a1)**2+(b2-b1)**2)||1);f=Math.max(0,Math.min(1,f));best=Math.min(best,km(la,lo,a1+(a2-a1)*f,b1+(b2-b1)*f));}return best;}
 
 // ---------- Estado ----------
-const E={modo:null,pos:null,vel:0,rumo:null,parado:false,t_lento:0,fora:false,cidade:false,silencio:null};
+const E=window.E={modo:null,pos:null,vel:0,rumo:null,parado:false,t_lento:0,fora:false,cidade:false,silencio:null};
 let fila=[],falando=null,ultimo=null,pausado=false,semVoz=false,guarda=null,ativos=new Set(),feito=new Set();
 let voz=null;
 function nota(v){let n=0;if(/natural|online|neural/i.test(v.name))n+=10;if(/google/i.test(v.name))n+=5;if(/pt[-_]BR/i.test(v.lang))n+=3;return n;}
@@ -315,7 +380,7 @@ function teclasVolante(){ // mantém uma faixa muda tocando para receber os bot�
  try{const sr=8000,n=sr;const b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   audioMudo=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));audioMudo.loop=true;audioMudo.volume=0.01;audioMudo.play().catch(()=>{});
-  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Guia',artist:'Pontal → Brasília'});
+  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Guia de Estrada',artist:'Pontal → Brasília'});
    const h={play:()=>cmd('continua'),pause:()=>cmd('pausa'),nexttrack:()=>cmd('pula'),previoustrack:()=>cmd('repete')};
    for(const[k,f]of Object.entries(h)){try{navigator.mediaSession.setActionHandler(k,f);}catch(e){}}}}catch(e){}}
 async function acordar(){try{await navigator.wakeLock.request('screen');}catch(e){}}
@@ -336,7 +401,7 @@ $('bsim').onclick=()=>{comeca('sim');$('bparada').classList.remove('hide');let t
  setInterval(()=>{const agora=performance.now(),dt=(agora-t0)/3600000;t0=agora;const ts=Date.now();
   if(ts<paradaAte){novaPos(E.pos.la,E.pos.lo,0,ts);return;}
   if(falando||fila.length||pausado||perc>=sT){if(E.pos)estado();return;}
-  const q=posEm(perc),kmh=q.i>=iCid?40:100;perc=Math.min(sT,perc+kmh*(+AJ.vel)*dt);const r=posEm(perc);
+  const q=posEm(perc),kmh=(q.i>=iCid||km(q.la,q.lo,CID.la,CID.lo)<CID.r)?40:100;perc=Math.min(sT,perc+kmh*(+AJ.vel)*dt);const r=posEm(perc);
   novaPos(r.la,r.lo,kmh/3.6,ts);$('barra').firstElementChild.style.width=(100*perc/sT)+'%';},250);};
 $('bparada').onclick=()=>{paradaAte=Date.now()+30000;};
 
@@ -352,7 +417,11 @@ $('parar').onclick=()=>location.reload();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function responde(t){poe([{id:'r'+Date.now(),grupo:'resp',titulo:'Guia',t,valido:()=>true}],true);}
 function ouve(txt){const t=txt.toLowerCase();$('agoraLbl').textContent='Você disse';$('agora').textContent='"'+txt+'"';
- if(/passageiro novo|desde o come|de novo tudo|repet.* tudo/.test(t)){repetirTudo=true;responde('Certo. Vou contar tudo, mesmo o que você já ouviu.');}
+ if(/posto|gasolina|combust|abastec|etanol|diesel/.test(t))responde(perguntaPosto());
+ else if(/hospital|pronto.socorro|upa|m[eé]dico|sa[uú]de/.test(t))responde(perguntaHospital());
+ else if(/emerg|socorro|telefone|bombeir|pol[ií]cia|samu|defesa civil|acidente/.test(t))responde(perguntaEmergencia());
+ else if(/serra|morro|montanha|chapada|pico/.test(t))responde(perguntaSerra(/direita/.test(t)?'direita':/esquerda/.test(t)?'esquerda':null));
+ else if(/passageiro novo|desde o come|de novo tudo|repet.* tudo/.test(t)){repetirTudo=true;responde('Certo. Vou contar tudo, mesmo o que você já ouviu.');}
  else if(/s[oó] (as )?novidades|coisas novas/.test(t)){repetirTudo=false;AJ.novas='1';$('novas').value='1';salvaAj();responde('Certo. Só novidades.');}
  else if(/conte tudo|completo|aprofund|detalh/.test(t)){AJ.estilo='completo';$('estilo').value='completo';salvaAj();responde('Certo. Vou contar tudo o que tenho.');}
  else if(/sucint|resum|curto|essencial|menos/.test(t)){AJ.estilo='leve';$('estilo').value='leve';salvaAj();fila=fila.filter(x=>!/_[1-9]\d*_/.test(x.id));responde('Certo. Só o essencial.');}
@@ -365,13 +434,67 @@ function ouve(txt){const t=txt.toLowerCase();$('agoraLbl').textContent='Você di
  else if(/quanto falta|dist[aâ]ncia|falta muito/.test(t)){if(!E.pos){responde('Ainda não sei onde estamos.');return;}
   const l=LUG.find(l=>!feito.has(l.id)),dB=Math.round(km(E.pos.la,E.pos.lo,CID.la,CID.lo));
   responde((l?`Faltam uns ${Math.round(km(E.pos.la,E.pos.lo,l.la,l.lo))} quilômetros até ${l.n}. `:'')+`Até Brasília, uns ${dB} quilômetros em linha reta.`);}
- else responde('Ainda não sei responder isso. Posso contar tudo, ser sucinto, pausar, repetir, pular, ficar em silêncio ou dizer quanto falta.');}
+ else responde('Ainda não sei responder isso. Posso dizer onde tem posto, hospital, os telefones de emergência e quanto falta, e também contar tudo, ser sucinto, pausar, repetir, pular ou ficar em silêncio.');}
 $('falar').onclick=()=>{if(!SR){$('agora').textContent='Este navegador não reconhece voz. No celular, use o Chrome.';return;}
  const r=new SR();r.lang='pt-BR';r.interimResults=false;r.maxAlternatives=1;const era=pausado;if(!era)cmd('pausa');
  $('falar').textContent='Ouvindo…';r.onresult=e=>ouve(e.results[0][0].transcript);
  r.onerror=e=>{$('agora').textContent=e.error==='not-allowed'?'O microfone não está liberado nesta página.':'Não entendi. Tente de novo.';};
  r.onend=()=>{$('falar').textContent='Falar com o guia';if(!era)cmd('continua');};try{r.start();}catch(e){}};
+$('qPosto').onclick=()=>responde(perguntaPosto());$('qHosp').onclick=()=>responde(perguntaHospital());$('qEmerg').onclick=()=>responde(perguntaEmergencia());
 $('esquecer').onclick=()=>{ouvido=new Set();ls.set('guia_ouvido',[]);$('esquecer').textContent='Histórico apagado';};
+}
+
+// ---------- Perguntas respondidas com dados guardados no aparelho (funciona sem internet) ----------
+{
+const R_=Math.PI/180;
+const kmQ=(a,b,c,d)=>{const x=(c-a)*R_,y=(d-b)*R_,h=Math.sin(x/2)**2+Math.cos(a*R_)*Math.cos(c*R_)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h));};
+const rumoQ=(a,b,c,d)=>{const y=Math.sin((d-b)*R_)*Math.cos(c*R_),x=Math.cos(a*R_)*Math.sin(c*R_)-Math.sin(a*R_)*Math.cos(c*R_)*Math.cos((d-b)*R_);return(Math.atan2(y,x)/R_+360)%360;};
+const difQ=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d;};
+const RT=P.map(p=>[p.la,p.lo]);const SEG=[];let acc=0;
+for(let i=1;i<RT.length;i++){const d=kmQ(RT[i-1][0],RT[i-1][1],RT[i][0],RT[i][1]);SEG.push({i,s0:acc,d,rumo:rumoQ(RT[i-1][0],RT[i-1][1],RT[i][0],RT[i][1])});acc+=d;}
+function proj(la,lo){let best={d:1e9,s:0,rumo:0};for(const g of SEG){const[a1,b1]=RT[g.i-1],[a2,b2]=RT[g.i];let f=((la-a1)*(a2-a1)+(lo-b1)*(b2-b1))/(((a2-a1)**2+(b2-b1)**2)||1);f=Math.max(0,Math.min(1,f));const d=kmQ(la,lo,a1+(a2-a1)*f,b1+(b2-b1)*f);if(d<best.d)best={d,s:g.s0+g.d*f,rumo:g.rumo};}return best;}
+const nomePosto=n=>!n?'um posto':/^posto/i.test(n)?'o '+n:(/^(BR|Shell|Ipiranga|Petrobr|Texaco)/i.test(n)?'um posto '+n:'o posto '+n);
+const descr=(p,d)=>p.n?`${nomePosto(p.n)}, a ${kmTxt(d)}`:`um posto a ${kmTxt(d)}`;
+const POSTOS=[...POSTOS_RT.map(([la,lo,b,n])=>({la,lo,n:n||b,rt:1})),...POSTOS_BSB.map(([la,lo,n])=>({la,lo,n}))].map(p=>({...p,...(()=>{const q=proj(p.la,p.lo);return{s:q.s,lat:q.d};})()}));
+const HOSP=[...HOSP_RT,...HOSP_BSB].map(([la,lo,n,tp,em,tel])=>({la,lo,n,em:em==='yes',tel}));
+function sentido(){ // +1 indo para Brasília, -1 voltando
+ if(E.rumo==null||E.vel<3)return 1;const q=proj(E.pos.la,E.pos.lo);return difQ(E.rumo,q.rumo)>90?-1:1;}
+function kmTxt(d){return d<1?'menos de um quilômetro':d<1.5?'um quilômetro':`uns ${Math.round(d)} quilômetros`;}
+window.perguntaPosto=function(){
+ if(!E.pos)return'Ainda não sei onde estamos. Toque em VIAGEM ou SIMULAÇÃO primeiro.';
+ const q=proj(E.pos.la,E.pos.lo);
+ if(E.cidade||q.d>6){ // na cidade ou fora da rota: pelos mais próximos, preferindo à frente
+  const l=POSTOS.map(p=>({...p,d:kmQ(E.pos.la,E.pos.lo,p.la,p.lo),fr:E.rumo==null||E.vel<3||difQ(E.rumo,rumoQ(E.pos.la,E.pos.lo,p.la,p.lo))<90})).sort((a,b)=>a.d-b.d);
+  const f=l.find(p=>p.fr),m=l[0];if(!m)return'Não tenho postos guardados por aqui.';
+  if(f&&f!==m&&f.d>m.d+0.5&&f.d<m.d+3)return`À frente, ${descr(f,f.d)}. O mais perto de todos, fora do seu caminho, fica a ${kmTxt(m.d)}.`;
+  const b=f&&f.d<m.d+0.5?f:m;return`O posto mais perto é ${descr(b,b.d)} em linha reta.`;}
+ const sg=sentido(),aqui=q.s;
+ const frente=POSTOS.filter(p=>p.rt&&(p.s-aqui)*sg>0.3).sort((a,b)=>(a.s-aqui)*sg-(b.s-aqui)*sg);
+ const tras=POSTOS.filter(p=>p.rt&&(aqui-p.s)*sg>=0).sort((a,b)=>(aqui-a.s)*sg-(aqui-b.s)*sg);
+ let t='';
+ if(frente.length){const a=frente[0],d=Math.abs(a.s-aqui);t=a.n?`O próximo posto à frente é ${nomePosto(a.n)}, a ${kmTxt(d)}.`:`O próximo posto à frente fica a ${kmTxt(d)}.`;
+  if(frente[1]){const d2=Math.abs(frente[1].s-aqui);if(d2-d>2)t+=` Depois dele, o seguinte fica a ${kmTxt(d2)}.`;}}
+ else t='Não tenho registro de posto à frente neste trecho.';
+ if(tras.length){const b=tras[0],d=Math.abs(aqui-b.s);if(!frente.length||d<Math.abs(frente[0].s-aqui))t+=` Para trás, o mais perto ficou a ${kmTxt(d)}.`;}
+ return t+' As distâncias são aproximadas, pela estrada.';};
+window.perguntaHospital=function(){
+ if(!E.pos)return'Ainda não sei onde estamos.';
+ const l=HOSP.map(h=>({...h,d:kmQ(E.pos.la,E.pos.lo,h.la,h.lo)})).sort((a,b)=>a.d-b.d);
+ if(!l.length||l[0].d>80)return'Não tenho hospital guardado perto daqui. Em emergência, ligue 192, o SAMU.';
+ const pe=l.find(h=>h.em&&h.d<l[0].d+15);const a=l[0];
+ let t=`O hospital mais perto é ${a.n}, a ${kmTxt(a.d)} em linha reta.`;
+ if(pe&&pe!==a)t+=` Com pronto-socorro registrado: ${pe.n}, a ${kmTxt(pe.d)}.`;
+ const tel=(pe&&pe.tel)||a.tel;if(tel)t+=` Telefone: ${tel.replace('+55 ','').replace(/ RAMAL.*/,'')}.`;
+ return t+' Em emergência, ligue 192.';};
+window.perguntaEmergencia=function(){
+ return'Telefones de emergência, que valem em qualquer cidade do Brasil: SAMU, um nove dois. Bombeiros, um nove três. Polícia Militar, um nove zero. Polícia Rodoviária Federal, um nove um, para as rodovias federais, como a BR-050 e a BR-040. Defesa Civil, um nove nove.';};
+window.EMERG_TXT='SAMU 192 · Bombeiros 193 · Polícia Militar 190 · Polícia Rodoviária Federal 191 · Defesa Civil 199';
+window.perguntaSerra=function(lado){
+ if(!E.pos||!window.NAT||!NAT.length)return'Ainda não tenho serras e morros guardados para este trajeto.';
+ const l=NAT.map(([la,lo,n,tp])=>{const d=kmQ(E.pos.la,E.pos.lo,la,lo),r=rumoQ(E.pos.la,E.pos.lo,la,lo);let rel=E.rumo==null?null:((r-E.rumo+540)%360)-180;return{n,tp,d,rel};}).filter(x=>x.d<15);
+ let c=l;if(lado&&l.some(x=>x.rel!=null))c=l.filter(x=>x.rel!=null&&(lado==='direita'?x.rel>15&&x.rel<165:x.rel<-15&&x.rel>-165));
+ c.sort((a,b)=>a.d-b.d);if(!c.length)return'Não tenho o nome de nenhuma serra ou morro desse lado, aqui perto.';
+ const a=c[0];return`Deve ser ${a.n}, a ${kmTxt(a.d)}.`;};
 }
 
 </script>
