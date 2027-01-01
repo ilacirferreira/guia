@@ -100,11 +100,12 @@ select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(-
   <span>Repetições</span><select id="novas"><option value="1">Só o que ainda não ouvi</option><option value="0">Contar tudo sempre</option></select>
   <span>Córregos sem nome</span><select id="semnome"><option value="1">Anunciar</option><option value="0">Pular</option></select>
   <span>Simulação</span><select id="vel"><option value="20">20× mais rápido</option><option value="60">60×</option><option value="150">150×</option></select>
-   <span>Voz sem internet</span><select id="vozoff"><option value="auto">Quando não houver sinal</option><option value="sempre">Sempre</option><option value="nunca">Não usar</option></select>
+   <span>Avisar chuva à frente</span><select id="chuva"><option value="forte">Só chuva forte e temporal</option><option value="qualquer">Qualquer chuva</option><option value="nao">Não avisar</option></select>
+  <span>Voz sem internet</span><select id="vozoff"><option value="auto">Quando não houver sinal</option><option value="sempre">Sempre</option><option value="nunca">Não usar</option></select>
  </div><p class="mini" id="prep"></p><button id="baixarVoz" style="min-height:44px;font-size:15px;margin-bottom:8px">Baixar a voz sem internet (32 MB, use o Wi-Fi)</button><button id="esquecer" style="min-height:44px;font-size:15px">Apagar o histórico do que já ouvi</button></details>
  <details class="card"><summary>Comandos de voz</summary><ul>
   <li>"Onde tem posto?" · "hospital mais perto" · "telefones de emergência"</li>
-  <li>"Que serra é essa à direita?" · "quanto falta?"</li>
+  <li>"Que serra é essa à direita?" · "quanto falta?" · "vai chover?"</li>
   <li>"Conte tudo" · "seja sucinto" · "normal"</li><li>"Passageiro novo": conta de novo o que você já ouviu · "só novidades"</li>
   <li>"Pausa" · "continua" · "repete" · "pula" · "silêncio" (até a próxima cidade)</li>
   <li>Sem internet, o guia entende estas frases curtas. Com internet, entende frases livres.</li><li>Botões do volante: tocar/pausar, próxima faixa (pula), faixa anterior (repete)</li></ul></details>
@@ -447,10 +448,12 @@ $('pausa').onclick=()=>cmd(pausado?'continua':'pausa');$('rep').onclick=()=>cmd(
 $('parar').onclick=()=>location.reload();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function responde(t){poe([{id:'r'+Date.now(),grupo:'resp',titulo:'Guia',t,valido:()=>true}],true);}
+E.responde=responde;E.AJ=AJ;
 function ouve(txt){const t=txt.toLowerCase();$('agoraLbl').textContent='Você disse';$('agora').textContent='"'+txt+'"';
  if(/posto|gasolina|combust|abastec|etanol|diesel/.test(t))responde(perguntaPosto());
  else if(/hospital|pronto.socorro|upa|m[eé]dico|medico|sa[uú]de/.test(t))responde(perguntaHospital());
  else if(/emerg|socorro|telefone|bombeir|pol[ií]cia|policia|samu|defesa civil|acidente/.test(t))responde(perguntaEmergencia());
+ else if(/chuv|chover|tempo|temporal|clima/.test(t))responde(perguntaTempo());
  else if(/serra|morro|montanha|chapada|pico/.test(t))responde(perguntaSerra(/direita/.test(t)?'direita':/esquerda/.test(t)?'esquerda':null));
  else if(/passageiro|^novo$|desde o come|de novo tudo|repet.* tudo/.test(t)){repetirTudo=true;responde('Certo. Vou contar tudo, mesmo o que você já ouviu.');}
  else if(/s[oó] (as )?novidades|coisas novas/.test(t)){repetirTudo=false;AJ.novas='1';$('novas').value='1';salvaAj();responde('Certo. Só novidades.');}
@@ -477,6 +480,7 @@ function ouveOff(era){$('falar').textContent=VozOff.baixada()?'Preparando…':'B
 $('falar').onclick=()=>{const era=pausado;if(!era)cmd('pausa');
  const off=window.VozOff&&AJ.vozoff!=='nunca'&&(AJ.vozoff==='sempre'||!navigator.onLine||!SR);
  if(off)ouveOff(era);else if(SR)ouveChrome(era);else{$('agora').textContent='Este navegador não reconhece voz. No celular, use o Chrome.';if(!era)cmd('continua');}};
+$('chuva').value=AJ.chuva||'forte';$('chuva').onchange=()=>{AJ.chuva=$('chuva').value;salvaAj();};
 $('gravada').value=AJ.gravada||'1';$('gravada').onchange=()=>{AJ.gravada=$('gravada').value;salvaAj();};
 $('nomes').value=AJ.nomes||'';$('nomes').onchange=()=>{AJ.nomes=$('nomes').value;salvaAj();};
 $('vozoff').value=AJ.vozoff||'auto';$('vozoff').onchange=()=>{AJ.vozoff=$('vozoff').value;salvaAj();};
@@ -538,6 +542,30 @@ window.perguntaSerra=function(lado){
  let c=l;if(lado&&l.some(x=>x.rel!=null))c=l.filter(x=>x.rel!=null&&(lado==='direita'?x.rel>15&&x.rel<165:x.rel<-15&&x.rel>-165));
  c.sort((a,b)=>a.d-b.d);if(!c.length)return'Não tenho o nome de nenhuma serra ou morro desse lado, aqui perto.';
  const a=c[0];return`Deve ser ${a.n}, a ${kmTxt(a.d)}.`;};
+
+// ---------- Chuva à frente (com internet, Open-Meteo, sem chave) ----------
+const lsT={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const TEMPO=lsT.get('guia_tempo',null);let tempoUlt=TEMPO,tempoAvisado={},tempoUltBusca=0;
+function pontoEm(s){s=Math.max(0,Math.min(s,SEG.at(-1).s0+SEG.at(-1).d));const g=SEG.find(g=>s>=g.s0&&s<=g.s0+g.d)||SEG.at(-1);const f=g.d?(s-g.s0)/g.d:0;const[a1,b1]=RT[g.i-1],[a2,b2]=RT[g.i];return[a1+(a2-a1)*f,b1+(b2-b1)*f];}
+function lugarPerto(la,lo){let m=null,dm=1e9;P.forEach(c=>{const d=kmQ(la,lo,c.la,c.lo);if(d<dm){dm=d;m=c;}});return dm<35?m.n:null;}
+function textoChuva(pts,soAlerta){const crit=E.AJ.chuva||'forte';const out=[];
+ pts.forEach(p=>{const forte=p.mm>=2||p.cod>=95,alguma=p.mm>=0.3||p.cod>=61;if(soAlerta&&!(crit==='qualquer'?alguma:forte))return;if(!soAlerta&&!alguma)return;
+  out.push(`${p.cod>=95?'temporal':forte?'chuva forte':'chuva'} ${p.onde?'perto de '+p.onde:'na estrada'}, daqui a uns ${p.km} quilômetros`);});
+ return out;}
+async function buscaTempo(){if(!navigator.onLine||!E.pos||E.AJ.chuva==='nao')return;const agora=Date.now();if(agora-tempoUltBusca<10*60000)return;tempoUltBusca=agora;
+ const q=proj(E.pos.la,E.pos.lo);if(q.d>15)return;const dir=sentido(),v=Math.max(E.vel||0,60);
+ const pts=[15,40,80,130].map(k=>{const[la,lo]=pontoEm(q.s+dir*k);return{km:k,la:+la.toFixed(3),lo:+lo.toFixed(3),h:Math.round(k/v)};});
+ try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p=>p.la)}&longitude=${pts.map(p=>p.lo)}&hourly=precipitation,weather_code&forecast_hours=4&timezone=auto`;
+  let r=await (await fetch(u)).json();if(!Array.isArray(r))r=[r];
+  pts.forEach((p,i)=>{const H=r[i].hourly,j=Math.min(p.h,H.time.length-1);p.mm=H.precipitation[j]||0;p.cod=H.weather_code[j]||0;p.onde=lugarPerto(p.la,p.lo);});
+  tempoUlt={t:agora,pts};lsT.set('guia_tempo',tempoUlt);
+  const al=textoChuva(pts,true).filter(x=>{const k=x.split(',')[0];if(tempoAvisado[k]&&agora-tempoAvisado[k]<45*60000)return false;tempoAvisado[k]=agora;return true;});
+  if(al.length)E.responde('Atenção: previsão de '+al.join('; e ')+'.');}catch(e){}}
+function perguntaTempo(){if(!tempoUlt)return navigator.onLine?'Ainda estou consultando o tempo à frente. Pergunte de novo daqui a pouco.':'Estou sem internet e ainda não tenho previsão guardada.';
+ const min=Math.round((Date.now()-tempoUlt.t)/60000),ch=textoChuva(tempoUlt.pts,false);
+ return (ch.length?'Previsão de '+ch.join('; ')+'.':'Sem chuva prevista nos próximos cento e trinta quilômetros.')+(min>20?` Essa consulta é de ${min} minutos atrás.`:'');}
+setInterval(buscaTempo,60000);setTimeout(buscaTempo,15000);
+
 }
 
 </script>
