@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 20</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 21</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -734,7 +734,8 @@ $('qPosto').onclick=()=>responde(perguntaPosto());$('qHosp').onclick=()=>respond
 $('esquecer').onclick=()=>{ouvido=new Set();ls.set('guia_ouvido',[]);$('esquecer').textContent='Histórico apagado';};
 // ---------- Rota livre: qualquer origem e destino no mundo ----------
 async function geo(q){const j=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=pt&q='+encodeURIComponent(q))).json();
- return j.map(r=>({n:r.display_name.split(',').slice(0,4).join(',').trim(),curto:r.name||r.display_name.split(',')[0],la:+r.lat,lo:+r.lon}));}
+ const l=[];j.forEach(r=>{const x={n:r.display_name.split(',').slice(0,4).join(',').trim(),curto:r.name||r.display_name.split(',')[0],la:+r.lat,lo:+r.lon,imp:+r.importance||0};
+  if(!l.some(y=>norm(y.curto)===norm(x.curto)&&km(y.la,y.lo,x.la,x.lo)<30))l.push(x);});return l;}
 async function rotaCarro(a,b){const p=`${a.lo},${a.la};${b.lo},${b.la}?overview=full&geometries=geojson`;
  for(const u of ['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/']){try{const j=await (await fetch(u+p)).json();if(j.routes&&j.routes[0])return j.routes[0];}catch(e){}}
  throw new Error('não achei um caminho de carro entre os dois lugares');}
@@ -742,14 +743,14 @@ function reamostra(cs,passo){const o=[cs[0]];let acc=0;for(let i=1;i<cs.length;i
 const posAtual=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(g=>ok({n:'Minha posição',curto:'onde eu estava',la:g.coords.latitude,lo:g.coords.longitude}),()=>no(new Error('preciso do GPS liberado, ou escreva a origem')),{enableHighAccuracy:true,timeout:15000}):no(new Error('sem GPS')));
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 async function escolhe(inp,sel){const q=$(inp).value.trim();const S=$(sel);if(S._q===q&&S._l)return{v:S._l[+S.value||0],novo:false};
- const l=await geo(q);if(!l.length)throw new Error(`não achei "${q}" no mapa`);S.innerHTML=l.map((r,i)=>`<option value="${i}">${r.n.replace(/[<>&]/g,'')}</option>`).join('');S._l=l;S._q=q;S.classList.toggle('hide',l.length<2);await espera(1100);return{v:l[0],novo:l.length>1};}
+ const l=await geo(q);if(!l.length)throw new Error(`não achei "${q}" no mapa`);S.innerHTML=l.map((r,i)=>`<option value="${i}">${r.n.replace(/[<>&]/g,'')}</option>`).join('');S._l=l;S._q=q;S.classList.toggle('hide',l.length<2);await espera(1100);return{v:l[0],novo:l.length>1&&l[1].imp>=l[0].imp*0.8};}
 $('bRota').onclick=async()=>{const st=$('stRota'),bt=$('bRota');if(!navigator.onLine){st.textContent='Precisa de internet, de preferência Wi-Fi.';return;}
  if(!$('rPara').value.trim()){st.textContent='Escreva para onde vamos.';$('rPara').focus();return;}
  bt.disabled=true;try{st.textContent='Procurando os lugares no mapa…';
   let o,dn;if($('rDe').value.trim())o=await escolhe('rDe','sDe');else{st.textContent='Pegando sua posição…';o={v:await posAtual(),novo:false};}
   dn=await escolhe('rPara','sPara');
   if(o.novo||dn.novo){st.textContent='Achei mais de um lugar com esse nome. Confira na lista qual é o certo e toque de novo em Traçar.';return;}
-  st.textContent=`Traçando o caminho de ${o.v.curto} até ${dn.v.curto}…`;
+  st.textContent=`Traçando o caminho de ${o.v.n} até ${dn.v.n}…`;
   const r=await rotaCarro(o.v,dn.v),kmT=Math.round(r.distance/1000);
   const pts=reamostra(r.geometry.coordinates.map(([lo,la])=>[la,lo]),1.5);
   st.textContent=`${kmT} km pela estrada. Preparando…`;
