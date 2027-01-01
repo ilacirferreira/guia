@@ -93,6 +93,7 @@ select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(-
 .mini{font-size:13px;color:var(--mute)}
 </style>
  <details class="card"><summary>Ajustes</summary><div class="opts">
+  <span>Quem está no carro</span><input id="nomes" placeholder="Ex.: Ilacir, Maria Augusta" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--linha);background:var(--card);color:var(--ink)">
   <span>Voz</span><select id="voz"></select>
   <span>Quanto contar</span><select id="estilo"><option value="leve">Leve: só o essencial</option><option value="normal">Normal</option><option value="completo">Guia completo</option></select>
   <span>Repetições</span><select id="novas"><option value="1">Só o que ainda não ouvi</option><option value="0">Contar tudo sempre</option></select>
@@ -315,21 +316,30 @@ function fala(t,cb){speechSynthesis.cancel();const u=new SpeechSynthesisUtteranc
 // item: {id, grupo, titulo, t, valido():bool}
 function poe(itens,frente){if(frente)fila.unshift(...itens);else fila.push(...itens);tocaFila();}
 function fim(){clearTimeout(guarda);falando=null;setTimeout(tocaFila,350);}
+// ---------- Tratar os passageiros pelo nome ----------
+const nomes=()=>(AJ.nomes||'').split(/,| e /).map(x=>x.trim()).filter(Boolean);
+let ultNome=0,iNome=0,iJeito=0;
+const JEITOS=[n=>`Você sabia, ${n}?`,n=>`Olha que curioso, ${n}:`,n=>`${n}, repara nisso:`,n=>`Sabe de uma coisa, ${n}?`,n=>`Essa é boa, ${n}:`];
+function pessoal(it){const ns=nomes();if(!ns.length||!it.nv||it.nv<2||it.fi!==0)return it.t;
+ const agora=Date.now(),interv=E.modo==='sim'?15000:150000;if(agora-ultNome<interv)return it.t;
+ ultNome=agora;const n=ns[iNome++%ns.length];return JEITOS[iJeito++%JEITOS.length](n)+' '+it.t;}
+function saudacao(){const ns=nomes();if(!ns.length)return '';const l=ns.length>1?ns.slice(0,-1).join(', ')+' e '+ns.at(-1):ns[0];return `Boa viagem, ${l}! `;}
 function tocaFila(){
  if(falando||pausado||E.parado)return;
  while(fila.length&&fila[0].valido&&!fila[0].valido()){const x=fila.shift();if(x.fecho&&!feito.has('fecho'+x.grupo)){feito.add('fecho'+x.grupo);}}
  if(!fila.length){mostraProx();return;}
  const it=fila.shift();falando=it;ultimo=it;marcaOuvido(it.id);
- $('agoraLbl').textContent=it.titulo;$('agora').textContent=it.t;
- const est=Math.max(2500,it.t.length*75);
+ const fala=pessoal(it);
+ $('agoraLbl').textContent=it.titulo;$('agora').textContent=fala;
+ const est=Math.max(2500,fala.length*75);
  if(semVoz){guarda=setTimeout(fim,Math.min(est,E.modo==='sim'?4000:est));return;}
- const u=new SpeechSynthesisUtterance(it.t);u.lang='pt-BR';if(voz)u.voice=voz;u.rate=1;
+ const u=new SpeechSynthesisUtterance(fala);u.lang='pt-BR';if(voz)u.voice=voz;u.rate=1;
  let ok=false;u.onstart=()=>{ok=true;$('som').textContent='som ligado';};u.onend=u.onerror=()=>{if(falando===it)fim();};
  try{speechSynthesis.speak(u);}catch(e){}
  setTimeout(()=>{if(falando===it&&!ok&&!speechSynthesis.speaking){semVoz=true;$('som').textContent='sem som: só texto';speechSynthesis.cancel();guarda=setTimeout(fim,Math.min(est,4000));}},2500);
  guarda=setTimeout(()=>{if(falando===it){speechSynthesis.cancel();fim();}},est*2+4000);}
 function frasesNovas(grupo,titulo,textos,valido){
- const out=[];textos.forEach(([nv,t],ci)=>frases(t).forEach((f,fi)=>{const id=grupo+'_'+ci+'_'+fi;if(AJ.novas==='1'&&!repetirTudo&&ouvido.has(id)&&nv>1)return;out.push({id,grupo,titulo,t:f,valido});}));return out;}
+ const out=[];textos.forEach(([nv,t],ci)=>frases(t).forEach((f,fi)=>{const id=grupo+'_'+ci+'_'+fi;if(AJ.novas==='1'&&!repetirTudo&&ouvido.has(id)&&nv>1)return;out.push({id,grupo,titulo,t:f,valido,nv,fi});}));return out;}
 
 // ---------- Motor: decide o que contar ----------
 function frente(la,lo){if(E.rumo==null||E.vel<3)return true;return difAng(E.rumo,rumo(E.pos.la,E.pos.lo,la,lo))<100;}
@@ -388,7 +398,8 @@ function teclasVolante(){ // mantém uma faixa muda tocando para receber os bot�
 async function acordar(){try{await navigator.wakeLock.request('screen');}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&E.modo)acordar();});
 function comeca(m){E.modo=m;$('inicio').classList.add('hide');$('btns').classList.remove('hide');acordar();teclasVolante();
- const u=new SpeechSynthesisUtterance(' ');u.lang='pt-BR';speechSynthesis.speak(u);}
+ const u=new SpeechSynthesisUtterance(' ');u.lang='pt-BR';speechSynthesis.speak(u);
+ if(saudacao())setTimeout(()=>responde(saudacao()+'Eu vou contando o caminho.'),600);}
 $('bviagem').onclick=()=>{comeca('gps');
  if(!navigator.geolocation){$('gps').textContent='sem GPS';return;}
  navigator.geolocation.watchPosition(g=>{if(g.coords.accuracy>80)return;novaPos(g.coords.latitude,g.coords.longitude,g.coords.speed,g.timestamp);},
@@ -448,6 +459,7 @@ function ouveOff(era){$('falar').textContent=VozOff.baixada()?'Preparando…':'B
 $('falar').onclick=()=>{const era=pausado;if(!era)cmd('pausa');
  const off=window.VozOff&&AJ.vozoff!=='nunca'&&(AJ.vozoff==='sempre'||!navigator.onLine||!SR);
  if(off)ouveOff(era);else if(SR)ouveChrome(era);else{$('agora').textContent='Este navegador não reconhece voz. No celular, use o Chrome.';if(!era)cmd('continua');}};
+$('nomes').value=AJ.nomes||'';$('nomes').onchange=()=>{AJ.nomes=$('nomes').value;salvaAj();};
 $('vozoff').value=AJ.vozoff||'auto';$('vozoff').onchange=()=>{AJ.vozoff=$('vozoff').value;salvaAj();};
 const bv=$('baixarVoz');if(window.VozOff&&VozOff.baixada())bv.textContent='Voz sem internet: pronta ✓';
 bv.onclick=()=>{if(!window.VozOff)return;bv.textContent='Baixando… pode levar alguns minutos, deixe a tela aberta';bv.disabled=true;
