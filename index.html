@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101418">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icone-192.png">
-<title>Guia de Estrada</title>
+<title>Guia</title>
 <meta name="claude:search" content="Guia de estrada narrado por voz para viagens de carro. Conta a história das cidades, rios, ferrovias e atrações do trajeto conforme o carro avança, respeitando velocidade e paradas, com modo cidade, comandos de voz e simulação. Tela escura com letras grandes.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23101418'/%3E%3Cpath d='M38 88 L47 12 L53 12 L62 88Z' fill='%23f2b33d'/%3E%3Cpath d='M49 20h2v10h-2zM49 40h2v12h-2zM49 62h2v14h-2z' fill='%23101418'/%3E%3C/svg%3E">
 <style>
@@ -36,7 +36,7 @@ details li{margin:6px 0;color:#cfd6dd}
 </style>
 </head>
 <body>
-<header><div><h1>GUIA DE ESTRADA</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div><div class="st"><div id="gps">parado</div><div id="som">som: não testado</div></div></header>
+<header><div><h1>GUIA</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div><div class="st"><div id="gps">parado</div><div id="som">som: não testado</div></div></header>
 <main>
  <div class="g2" id="inicio"><button class="main" id="bviagem">VIAGEM</button><button id="bsim">SIMULAÇÃO</button></div>
  <div id="btns" class="hide" style="display:flex;flex-direction:column;gap:12px">
@@ -315,7 +315,7 @@ function teclasVolante(){ // mantém uma faixa muda tocando para receber os bot�
  try{const sr=8000,n=sr;const b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   audioMudo=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));audioMudo.loop=true;audioMudo.volume=0.01;audioMudo.play().catch(()=>{});
-  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Guia de Estrada',artist:'Pontal → Brasília'});
+  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Guia',artist:'Pontal → Brasília'});
    const h={play:()=>cmd('continua'),pause:()=>cmd('pausa'),nexttrack:()=>cmd('pula'),previoustrack:()=>cmd('repete')};
    for(const[k,f]of Object.entries(h)){try{navigator.mediaSession.setActionHandler(k,f);}catch(e){}}}}catch(e){}}
 async function acordar(){try{await navigator.wakeLock.request('screen');}catch(e){}}
