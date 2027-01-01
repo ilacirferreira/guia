@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 13</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 14</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -310,7 +310,7 @@ const R=Math.PI/180;
 function km(a,b,c,d){const x=(c-a)*R,y=(d-b)*R,h=Math.sin(x/2)**2+Math.cos(a*R)*Math.cos(c*R)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h));}
 function rumo(a,b,c,d){const y=Math.sin((d-b)*R)*Math.cos(c*R),x=Math.cos(a*R)*Math.sin(c*R)-Math.sin(a*R)*Math.cos(c*R)*Math.cos((d-b)*R);return (Math.atan2(y,x)/R+360)%360;}
 function difAng(a,b){const d=Math.abs(a-b)%360;return d>180?360-d:d;}
-function frases(t){return t.match(/[^.!?]+[.!?]+/g)?.map(x=>x.trim()).filter(Boolean)||[t];}
+function frases(t){const p=t.replace(/(\d)\.(\d)/g,'$1§$2').replace(/\b(n[ºo]|Sr|Sra|Dr|Dra|Cia|Cel|Pe|Prof|Profa|St|Sto|Sta|Av|Gov|Pres|Dep|Ver|Eng|Gen|Maj|Cap|Ten|Vol|pág|km|D)\./g,'$1§');return (p.match(/[^.!?]+[.!?]+/g)||[p]).map(x=>x.replace(/§/g,'.').trim()).filter(Boolean);}
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 
 // ---------- Ajustes ----------
@@ -544,20 +544,22 @@ async function wikiHist(titulo){
  const j=await (await fetch(u)).json();const pg=Object.values(j.query.pages)[0];if(!pg||!pg.extract)return null;const x=pg.extract;
  if(!/munic[ií]pio|distrito|cidade|povoado|vila/i.test(x.slice(0,400)))return null;
  const m=x.match(/\n==+ ?Hist[óo]ria[^=]*==+\n([\s\S]*?)(\n==[^=]|$)/);let base=m?m[1].replace(/\n==+[^=]+==+\n/g,'\n'):x.split('\n==')[0];
- const fr=(limpa(base).match(/[^.!?]+[.!?]+/g)||[]).map(s=>s.trim()).filter(s=>s.length>25&&s.length<320);
+ let fr=frases(limpa(base)).filter(s=>s.length>25&&s.length<320);
+ while(fr.length&&/^(Para isto|Para isso|Isso|Isto|Esse|Essa|Este|Esta|Assim|Com isso|Porém|Mas|Também|Dessa forma|Desta forma|Nesse|Neste|Ali|Lá)\b/i.test(fr[0]))fr.shift();
  return fr.slice(0,m?6:3).join(' ')||null;}
+async function wikiCidade(c){for(const t of [c.wiki,c.n+' (São Paulo)',c.n+' (Minas Gerais)',c.n+' (Goiás)',c.n+' (Distrito Federal)',c.n].filter(Boolean)){try{const h=await wikiHist(t);if(h)return h;}catch(x){}}return '';}
 async function preparaCidades(aviso){
  const alc=+(AJ.alcance||30),dg=alc/100,lista=new Map();aviso&&aviso('Procurando as cidades da rota…');
  for(let i=1;i<ROTA.length;i++){const[a,b]=ROTA[i-1],[c,d]=ROTA[i];
   const bb=`(${Math.min(a,c)-dg},${Math.min(b,d)-dg},${Math.max(a,c)+dg},${Math.max(b,d)+dg})`;
-  const el=await ovp(`[out:json][timeout:60];node${bb}[place~"^(city|town|village)$"][name];out tags;`);
+  const el=await ovp(`[out:json][timeout:60];node${bb}[place~"^(city|town|village)$"][name];out body;`);
   el.forEach(e=>{const dr=distRota(e.lat,e.lon);if(dr>alc)return;if(e.tags.place==='village'&&dr>Math.min(alc,15))return;
    lista.set(e.id,{id:e.id,n:e.tags.name,la:e.lat,lo:e.lon,tipo:e.tags.place,wiki:(e.tags.wikipedia||'').replace(/^pt:/,''),dr:+dr.toFixed(1)});});
   aviso&&aviso(`Procurando as cidades da rota… ${Math.round(100*i/(ROTA.length-1))}%`);}
  const cs=[...lista.values()].filter(c=>!NOMES_FEITOS.has(norm(c.n)));let n=0;
  const antigo=new Map((AUTO.cid||[]).map(c=>[c.id,c]));
  for(const c of cs){const v=antigo.get(c.id);if(v&&v.h!==undefined){c.h=v.h;continue;}
-  try{c.h=await wikiHist(c.wiki||c.n)||'';}catch(e){c.h='';}n++;aviso&&aviso(`Buscando a história das cidades… ${n} de ${cs.length}`);}
+  c.h=await wikiCidade(c);n++;aviso&&aviso(`Buscando a história das cidades… ${n} de ${cs.length}`);}
  AUTO={alc,t:Date.now(),cid:cs};lsA.set('guia_auto',AUTO);montaAuto();aviso&&aviso(`Pronto: ${cs.length} cidades guardadas (${cs.filter(c=>c.h).length} com história).`);return cs.length;}
 // pontos de interesse de uma cidade (buscados na primeira vez, depois guardados)
 function tipoPoi(t){if(t.amenity==='place_of_worship')return 'igreja';if(t.amenity==='townhall')return 'prefeitura';if(t.amenity==='school')return 'escola';if(t.amenity==='hospital')return 'hospital';
@@ -597,10 +599,10 @@ async function cidadeAqui(){if(!navigator.geolocation)return;$('agoraLbl').textC
  navigator.geolocation.getCurrentPosition(async g=>{const la=g.coords.latitude,lo=g.coords.longitude;
   const fixa=CIDS.find(c=>km(la,lo,c.la,c.lo)<c.r);if(fixa){E.soCidade=fixa;gpsStart();return;}
   try{$('agora').textContent='Procurando a cidade e os pontos de interesse…';
-   const el=await ovp(`[out:json][timeout:30];node(around:15000,${la},${lo})[place~"^(city|town|village)$"][name];out tags;`);
+   const el=await ovp(`[out:json][timeout:30];node(around:15000,${la},${lo})[place~"^(city|town|village)$"][name];out body;`);
    if(!el.length){$('agora').textContent='Não achei uma cidade por perto.';return;}
    el.sort((a,b)=>km(la,lo,a.lat,a.lon)-km(la,lo,b.lat,b.lon));const e=el[0];
-   let c=AUTOC.find(x=>x.id===e.id);if(!c){const h=await wikiHist((e.tags.wikipedia||'').replace(/^pt:/,'')||e.tags.name).catch(()=>null);
+   let c=AUTOC.find(x=>x.id===e.id);if(!c){const h=await wikiCidade({wiki:(e.tags.wikipedia||'').replace(/^pt:/,''),n:e.tags.name});
     c={n:e.tags.name,la:e.lat,lo:e.lon,tipo:e.tags.place,id:e.id,auto:true,h,r:0};c.r=raioCid(c);c.pts=[{id:'a'+e.id+'_hist',n:c.n,la:c.la,lo:c.lo,r:c.r,t:`Bem-vindo a ${c.n}. `+(h||'Ainda não tenho a história desta cidade. Se alguém do carro conhecer, conte para o Guia.')}];}
    await carregaPois(c);E.soCidade=c;gpsStart();}catch(x){$('agora').textContent='Sem acesso ao mapa agora. Tente de novo com internet.';}},
   ()=>{$('agora').textContent='Preciso do GPS liberado.';},{enableHighAccuracy:true,timeout:15000});}
