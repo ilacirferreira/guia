@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 19</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 20</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -560,16 +560,19 @@ const NOMES_FEITOS=new Set([...LUG.map(l=>norm(l.n)),...CIDS.map(c=>norm(c.n))])
 const jaFeita=c=>[...LUG,...CIDS].some(x=>norm(x.n)===norm(c.n)&&km(x.la,x.lo,c.la,c.lo)<12);
 const raioCid=c=>c.tipo==='city'?5:c.tipo==='town'?2.5:1.2;
 function limpa(t){return (t||'').replace(/\[[^\]]*\]/g,'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').replace(/ ([,.;:])/g,'$1').replace(/n\. ?º/g,'nº').trim();}
-async function wikiHist(titulo){
- const u='https://pt.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&format=json&origin=*&titles='+encodeURIComponent(titulo);
- const j=await (await fetch(u)).json();const pg=Object.values(j.query.pages)[0];if(!pg||!pg.extract)return null;const x=pg.extract;
+async function wikiHist(titulo,c){
+ const u='https://pt.wikipedia.org/w/api.php?action=query&prop=extracts|coordinates&explaintext=1&exsectionformat=wiki&redirects=1&format=json&origin=*&titles='+encodeURIComponent(titulo);
+ const j=await (await fetch(u)).json();const pg=Object.values(j.query.pages)[0];if(!pg||!pg.extract)return null;
+ if(c&&c.la!=null){const co=pg.coordinates&&pg.coordinates[0];if(co?km(c.la,c.lo,co.lat,co.lon)>40:!(c.seguro||/\(/.test(titulo)||/brasil/i.test(pg.extract.slice(0,300))))return null;} // outra cidade com o mesmo nomeconst x=pg.extract;
  if(!/munic[ií]pio|distrito|cidade|povoado|vila|comuna|freguesia|concelho|localidade|aldeia|condado|prov[ií]ncia|departamento|cant[ãa]o|regi[ãa]o|capital/i.test(x.slice(0,400)))return null;
  const m=x.match(/\n==+ ?Hist[óo]ria[^=]*==+\n([\s\S]*?)(\n==[^=]|$)/);let base=m?m[1].replace(/\n==+[^=]+==+\n/g,'\n'):x.split('\n==')[0];
  let fr=frases(limpa(base)).filter(s=>s.length>25&&s.length<320);
  while(fr.length&&/^(Para isto|Para isso|Isso|Isto|Esse|Essa|Este|Esta|Assim|Com isso|Porém|Mas|Também|Dessa forma|Desta forma|Nesse|Neste|Ali|Lá)\b/i.test(fr[0]))fr.shift();
  return fr.slice(0,m?6:3).join(' ')||null;}
 async function wikiPt(wd){try{const j=await (await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&props=sitelinks&sitefilter=ptwiki&format=json&origin=*&ids='+wd)).json();return j.entities[wd].sitelinks.ptwiki.title;}catch(e){return '';}}
-async function wikiCidade(c){if(c.wd&&!c.wiki)c.wiki=await wikiPt(c.wd);if(c.wiki&&/^[a-z]{2,3}:/.test(c.wiki))c.wiki='';for(const t of [c.wiki,c.n+' (São Paulo)',c.n+' (Minas Gerais)',c.n+' (Goiás)',c.n+' (Distrito Federal)',c.n].filter(Boolean)){try{const h=await wikiHist(t);if(h)return h;}catch(x){}}return '';}
+async function wikiCidade(c){if(c.wd&&!c.wiki)c.wiki=await wikiPt(c.wd);if(c.wiki&&/^[a-z]{2,3}:/.test(c.wiki))c.wiki='';
+ if(c.wiki){try{const h=await wikiHist(c.wiki,{...c,seguro:true});if(h)return h;}catch(x){}}
+ for(const t of [c.n+' (São Paulo)',c.n+' (Minas Gerais)',c.n+' (Goiás)',c.n+' (Distrito Federal)',c.n].filter(Boolean)){try{const h=await wikiHist(t,c);if(h)return h;}catch(x){}}return '';}
 // rota em pedaços de ~40 km (cada pedaço é uma consulta pequena ao mapa)
 function pedacos(pts,kmMax){const ch=[];let cur=[pts[0]],acc=0;for(let i=1;i<pts.length;i++){acc+=km(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]);cur.push(pts[i]);if(acc>=kmMax){ch.push(cur);cur=[pts[i]];acc=0;}}if(cur.length>1||!ch.length)ch.push(cur);return ch;}
 function distPts(la,lo,P){if(P.length<2)return km(la,lo,P[0][0],P[0][1]);let best=1e9;for(let i=1;i<P.length;i++){const[a1,b1]=P[i-1],[a2,b2]=P[i];let f=((la-a1)*(a2-a1)+(lo-b1)*(b2-b1))/(((a2-a1)**2+(b2-b1)**2)||1);f=Math.max(0,Math.min(1,f));best=Math.min(best,km(la,lo,a1+(a2-a1)*f,b1+(b2-b1)*f));}return best;}
@@ -578,7 +581,7 @@ const cx=b=>`(${b.join(',')})`;
 function cruza(p1,p2,p3,p4){const d=(p4[1]-p3[1])*(p2[0]-p1[0])-(p4[0]-p3[0])*(p2[1]-p1[1]);if(!d)return null;
  const ua=((p4[0]-p3[0])*(p1[1]-p3[1])-(p4[1]-p3[1])*(p1[0]-p3[0]))/d,ub=((p2[0]-p1[0])*(p1[1]-p3[1])-(p2[1]-p1[1])*(p1[0]-p3[0]))/d;
  return ua>=0&&ua<=1&&ub>=0&&ub<=1?[p1[0]+ua*(p2[0]-p1[0]),p1[1]+ua*(p2[1]-p1[1])]:null;}
-const femN=n=>/^(Serra|Montanha|Pedra|Chapada|Cordilheira|Sierra|Serran[ií]a|Lagoa|Laguna|Represa|Barragem|Cuesta|Cascata|Cachoeira|Mesa)/i.test(n);
+const femN=n=>/^(Cuchilla|Colina|Loma|Isla|Ilha|Quebrada|Sierra|Serra|Montanha|Pedra|Chapada|Cordilheira|Sierra|Serran[ií]a|Lagoa|Laguna|Represa|Barragem|Cuesta|Cascata|Cachoeira|Mesa)/i.test(n);
 const POIQ=(r,la,lo)=>`nwr(around:${r},${la},${lo})[leisure~"^(park|stadium|sports_centre)$"][name];nwr(around:${r},${la},${lo})[amenity~"^(place_of_worship|townhall|school|hospital|library|marketplace|bus_station)$"][name];nwr(around:${r},${la},${lo})[tourism~"^(museum|attraction|viewpoint)$"][name];nwr(around:${r},${la},${lo})[historic][name];node(around:${r},${la},${lo})[railway~"^(station|halt)$"][name];`;
 async function preparaCidades(aviso,pts,extra){
  pts=pts||ROTA;const alc=+(AJ.alcance||30),dg=alc/111,lista=new Map(),postos=[],hosp=[],nat=[],xd=[];const ch=pedacos(pts,40);
@@ -660,7 +663,7 @@ async function cidadeAqui(){if(!navigator.geolocation)return;$('agoraLbl').textC
    const el=await ovp(`[out:json][timeout:30];node(around:15000,${la},${lo})[place~"^(city|town|village)$"][name];out body;`);
    if(!el.length){$('agora').textContent='Não achei uma cidade por perto.';return;}
    el.sort((a,b)=>km(la,lo,a.lat,a.lon)-km(la,lo,b.lat,b.lon));const e=el[0];
-   let c=AUTOC.find(x=>x.id===e.id);if(!c){const h=await wikiCidade({wiki:(e.tags.wikipedia||'').replace(/^pt:/,''),n:e.tags.name});
+   let c=AUTOC.find(x=>x.id===e.id);if(!c){const h=await wikiCidade({wiki:(e.tags.wikipedia||'').replace(/^pt:/,''),wd:e.tags.wikidata||'',n:e.tags.name,la:e.lat,lo:e.lon});
     c={n:e.tags.name,la:e.lat,lo:e.lon,tipo:e.tags.place,id:e.id,auto:true,h,r:0};c.r=raioCid(c);c.pts=[{id:'a'+e.id+'_hist',n:c.n,la:c.la,lo:c.lo,r:c.r,t:`Bem-vindo a ${c.n}. `+(h||'Ainda não tenho a história desta cidade. Se alguém do carro conhecer, conte para o Guia.')}];}
    await carregaPois(c);E.soCidade=c;gpsStart();}catch(x){$('agora').textContent='Sem acesso ao mapa agora. Tente de novo com internet.';}},
   ()=>{$('agora').textContent='Preciso do GPS liberado.';},{enableHighAccuracy:true,timeout:15000});}
