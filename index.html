@@ -69,7 +69,7 @@ button.pri{background:var(--pri);color:#fff}button.sol{background:var(--sol);col
 .narra .txt{font-size:20px;line-height:1.55;margin-top:6px;min-height:3em}
 </style>
  <div class="card agora"><div><div class="lbl">Próxima cidade</div><div class="prox" id="prox">Pontal → Brasília</div></div><div class="dist" id="dist"></div><div id="barra"><div></div></div></div>
- <div class="card narra"><div class="lbl" id="agoraLbl">Narração</div><div class="txt" id="agora">Toque em Começar viagem para usar o GPS, ou em Simular para ouvir o caminho com um carro virtual.</div></div>
+ <div class="card narra"><div class="lbl" id="agoraLbl">Narração</div><div id="onde" style="font-weight:800;font-size:20px;color:var(--pri);min-height:4px"></div><div class="txt" id="agora">Toque em Começar viagem para usar o GPS, ou em Simular para ouvir o caminho com um carro virtual.</div></div>
 <style>
 .rapidos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .rapidos button{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);box-shadow:var(--sombra);font-size:15px;min-height:84px}
@@ -344,10 +344,12 @@ function fim(){clearTimeout(guarda);falando=null;setTimeout(tocaFila,350);}
 // ---------- Falas gravadas com voz neural (pasta audio/) ----------
 const AUD=new Set(window.AUDIO_IDX||[]);
 function hs(t){let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36);}
-function partesGravadas(fala){if(!AUD.size||AJ.gravada==='0')return null;const k=hs(fala);if(AUD.has(k))return [k];
+function partesGravadas(fala,it){if(!AUD.size||AJ.gravada==='0')return null;if(it&&it.pre&&AUD.has(hs(it.t)))return [{tts:it.pre.trim()},hs(it.t)];const k=hs(fala);if(AUD.has(k))return [k];
  const m=fala.match(/^(.+?[?:]) (.+)$/);if(m&&AUD.has(hs(m[1]))&&AUD.has(hs(m[2])))return [hs(m[1]),hs(m[2])];return null;}
-function tocaGravada(it,fala){const ps=partesGravadas(fala);if(!ps)return false;let i=0,a=null;
- const prox=()=>{if(falando!==it)return;if(i>=ps.length){fim();return;}a=new Audio('audio/'+ps[i++]+'.mp3');E.audio=a;
+function tocaGravada(it,fala){const ps=partesGravadas(fala,it);if(!ps)return false;let i=0,a=null;
+ const prox=()=>{if(falando!==it)return;if(i>=ps.length){fim();return;}
+  if(typeof ps[i]==='object'){const u=new SpeechSynthesisUtterance(ps[i++].tts);u.lang='pt-BR';if(voz)u.voice=voz;u.onend=u.onerror=()=>prox();speechSynthesis.speak(u);return;}
+  a=new Audio('audio/'+ps[i++]+'.mp3');E.audio=a;
   a.onended=prox;a.onerror=()=>{if(falando!==it)return;a=null;const u=new SpeechSynthesisUtterance(fala);u.lang='pt-BR';if(voz)u.voice=voz;u.onend=u.onerror=()=>{if(falando===it)fim();};speechSynthesis.speak(u);};
   a.play().then(()=>{$('som').textContent='som ligado';}).catch(a.onerror);};
  prox();guarda=setTimeout(function g(){if(falando!==it)return;if(pausado){guarda=setTimeout(g,5000);return;}if(E.audio)E.audio.pause();fim();},Math.max(20000,fala.length*150));return true;}
@@ -368,7 +370,8 @@ function tocaFila(){
  while(fila.length&&fila[0].valido&&!fila[0].valido()){const x=fila.shift();if(x.fecho&&!feito.has('fecho'+x.grupo)){feito.add('fecho'+x.grupo);}}
  if(!fila.length){mostraProx();return;}
  const it=fila.shift();falando=it;ultimo=it;marcaOuvido(it.id);
- const fala=pessoal(it);
+ const pre=(it.la!=null&&it.fi===0)?posTxt(it.la,it.lo):'';it.pre=pre;
+ const fala=pre?pre+it.t:pessoal(it);mostraOnde();
  $('agoraLbl').textContent=it.titulo;$('agora').textContent=fala;
  const est=Math.max(2500,fala.length*75);
  if(tocaGravada(it,fala))return;
@@ -417,26 +420,46 @@ function motor(){
   poe(frasesNovas(s.id,s.n,[[1,pre+s.aviso],[2,s.t]],()=>!E.pos||frente(s.sla,s.slo)||km(E.pos.la,E.pos.lo,s.sla,s.slo)<3));});
  // descobertas do mapa aberto: cachoeiras, comida da roça, história
  if(AJ.desc!=='nao')DESC.forEach(c=>{if(feito.has(c.id)||!tipoOk(c))return;const d=km(p.la,p.lo,c.la,c.lo);if(d>10||(!sim&&!frente(c.la,c.lo)))return;
-  feito.add(c.id);if(E.silencio)return;poe([{id:c.id,grupo:c.id,titulo:c.n,t:textoDesc(c,d),valido:()=>!E.pos||km(E.pos.la,E.pos.lo,c.la,c.lo)<14,nv:1,fi:0}]);});
+  feito.add(c.id);if(E.silencio)return;poe([{id:c.id,grupo:c.id,titulo:c.n,t:textoDesc(c,d),valido:()=>!E.pos||km(E.pos.la,E.pos.lo,c.la,c.lo)<14,nv:1,fi:0,laD:c.la,loD:c.lo}]);});
  // modo passeio: fora da rota, perto de uma atração
  if(E.fora)DES.forEach(s=>{if(s.la==null||feito.has(s.id+'_lá'))return;if(km(p.la,p.lo,s.la,s.lo)<1.5){feito.add(s.id+'_lá');poe([{id:s.id+'_lá',grupo:s.id,titulo:s.n,t:'Chegando: '+s.n+'. Boa visita!',valido:()=>true}],true);}});
  // modo cidade
  if(E.cidade)cidadePts(p,sim);
  estado();}
-function cidadePts(p,sim){E.cid.pts.forEach(c=>{if(feito.has(c.id))return;if(!E.soCidade&&/_hist$/.test(c.id))return;if(km(p.la,p.lo,c.la,c.lo)>(sim?Math.max(1.0,c.r):c.r))return;feito.add(c.id);
-  poe(frasesNovas(c.id,c.n,[[1,c.t]],()=>!E.pos||km(E.pos.la,E.pos.lo,c.la,c.lo)<c.r*2.5));});}
-function estado(){const v=Math.round(E.vel*3.6);
+function cidadePts(p,sim){E.cid.pts.forEach(c=>{if(feito.has(c.id))return;if(!E.soCidade&&/_hist$/.test(c.id))return;
+  const d=km(p.la,p.lo,c.la,c.lo),hist=/_hist$/.test(c.id),rc=raio(c);
+  const chega=sim?d<=Math.max(1.0,c.r):(d<=rc||(!hist&&frente(c.la,c.lo)&&d<=rc+Math.max(0.05,E.vel*0.01)));
+  if(!chega)return;feito.add(c.id);
+  const it=frasesNovas(c.id,c.n,[[1,c.t]],()=>!E.pos||hist||km(E.pos.la,E.pos.lo,c.la,c.lo)<Math.max(0.3,raio(c)*2.5)||(frente(c.la,c.lo)&&km(E.pos.la,E.pos.lo,c.la,c.lo)<0.6));
+  it.forEach(x=>{if(!hist){x.la=c.la;x.lo=c.lo;}});
+  if(hist)poe(it);else{fila=fila.filter(x=>!x.la||x.grupo===c.id||km(p.la,p.lo,x.la,x.lo)<0.5);poe(it,true);}});}
+// raio útil: prédios e praças pequenos; áreas grandes mantêm o raio
+function raio(c){return c.r<=0.5?Math.min(c.r,0.1):c.r;}
+// posição do lugar em relação ao carro
+function relAng(la,lo){if(!E.pos||E.rumo==null||E.vel<1.5)return null;return ((rumo(E.pos.la,E.pos.lo,la,lo)-E.rumo+540)%360)-180;}
+function metros(la,lo){const m=km(E.pos.la,E.pos.lo,la,lo)*1000;return m<100?Math.round(m/10)*10:Math.round(m/50)*50;}
+function posTxt(la,lo){if(!E.pos)return '';const m=metros(la,lo),a=relAng(la,lo);
+ if(a==null)return m<=60?'Bem aqui. ':`A uns ${m} metros daqui. `;
+ const lado=Math.abs(a)<=25?'à frente':Math.abs(a)>=140?'logo atrás':a>0?'à direita':'à esquerda';
+ if(m<=60)return lado==='à frente'?'Bem aqui à frente. ':lado==='logo atrás'?'Acabamos de passar. ':`Aqui ${lado}. `;
+ return lado==='à frente'?`Logo à frente, a uns ${m} metros. `:lado==='logo atrás'?'Acabamos de passar. ':`Chegando, ${lado}, a uns ${m} metros. `;}
+function seta(la,lo){const a=relAng(la,lo);if(a==null)return '📍';return ['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'][Math.round(((a+360)%360)/45)%8];}
+function mostraOnde(){const it=falando,el=$('onde');if(!el)return;if(!it||it.la==null||!E.pos){el.textContent='';return;}
+ const a=relAng(it.la,it.lo),lado=a==null?'':Math.abs(a)<=25?'à frente':Math.abs(a)>=140?'atrás':a>0?'à direita':'à esquerda';
+ el.textContent=`${seta(it.la,it.lo)} ${lado} · ${metros(it.la,it.lo)} m`;}
+function estado(){const v=Math.round(E.vel*3.6);mostraOnde();
  $('gps').textContent=(E.modo==='sim'?'simulação · ':'')+(E.parado?'parado':v+' km/h')+(E.cidade?' · modo cidade':E.fora?' · passeio fora da rota':'');mostraProx();}
 function mostraProx(){if(!E.pos)return;if(E.soCidade){const c=E.soCidade,n=c.pts.filter(x=>feito.has(x.id)).length;$('prox').textContent=c.n+' · passeio pela cidade';$('dist').textContent=`${n} de ${c.pts.length} lugares`;return;}const l=LUG.find(l=>!feito.has(l.id));
  if(!l){$('prox').textContent=E.cidade?E.cid.n+' · modo cidade':'Roteiro concluído';$('dist').textContent='';return;}
  const d=km(E.pos.la,E.pos.lo,l.la,l.lo);$('prox').textContent=l.n;$('dist').textContent=Math.round(d)+' km';}
 
 // ---------- Posição (GPS ou simulação) ----------
-function novaPos(la,lo,velMs,ts){
+function novaPos(la,lo,velMs,ts,hd){
  const ant=E.pos;E.pos={la,lo};
  if(velMs==null&&ant&&ant.ts){const dt=(ts-ant.ts)/1000;velMs=dt>0?km(ant.la,ant.lo,la,lo)*1000/dt:0;}
  E.pos.ts=ts;E.vel=velMs||0;
- if(ant&&km(ant.la,ant.lo,la,lo)>0.02)E.rumo=rumo(ant.la,ant.lo,la,lo);
+ if(hd!=null&&!isNaN(hd)&&E.vel>1.5)E.rumo=hd;
+ else{if(!E.ancora)E.ancora={la,lo};if(km(E.ancora.la,E.ancora.lo,la,lo)>0.015){E.rumo=rumo(E.ancora.la,E.ancora.lo,la,lo);E.ancora={la,lo};}}
  // parada: abaixo de 4 km/h por 20 s
  if(E.vel<1.1){E.t_lento=E.t_lento||ts;if(!E.parado&&ts-E.t_lento>20000){E.parado=true;$('agoraLbl').textContent='Parado';}}
  else{E.t_lento=0;if(E.parado){E.parado=false;tocaFila();}}
@@ -458,8 +481,8 @@ function comeca(m){E.modo=m;$('inicio').classList.add('hide');$('cidades').class
  if(saudacao())setTimeout(()=>responde(saudacao()+'Eu vou contando o caminho.'),600);}
 function gpsStart(){comeca('gps');
  if(!navigator.geolocation){$('gps').textContent='sem GPS';return;}
- navigator.geolocation.watchPosition(g=>{if(g.coords.accuracy>80)return;novaPos(g.coords.latitude,g.coords.longitude,g.coords.speed,g.timestamp);},
-  e=>{$('gps').textContent='GPS bloqueado';$('agora').textContent='Esta página não tem acesso ao GPS. Para a viagem, abra a versão instalada no celular.';},{enableHighAccuracy:true,maximumAge:3000});}
+ navigator.geolocation.watchPosition(g=>{if(g.coords.accuracy>80)return;E.prec=g.coords.accuracy;novaPos(g.coords.latitude,g.coords.longitude,g.coords.speed,g.timestamp,g.coords.heading);},
+  e=>{$('gps').textContent='GPS bloqueado';$('agora').textContent='Esta página não tem acesso ao GPS. Para a viagem, abra a versão instalada no celular.';},{enableHighAccuracy:true,maximumAge:1000,timeout:15000});}
 $('bviagem').onclick=gpsStart;
 // simulação: estrada + passeio por Brasília
 const pl=CID.pts.find(x=>x.id==='bsb_plano');let SIMR=[...ROTA.slice(0,-1),[pl.la,pl.lo],ROTA.at(-1)],sS=[],sT=0,perc=0,paradaAte=0;
