@@ -4,7 +4,7 @@ const GRAM=["onde tem posto","posto","gasolina","etanol","diesel","abastecer","h
 let modelo=null,carregando=null;
 function script(){return new Promise((ok,er)=>{if(window.Vosk)return ok();const s=document.createElement('script');s.src='vosk.js';s.onload=ok;s.onerror=()=>er(new Error('Não consegui carregar o reconhecedor.'));document.head.appendChild(s);});}
 function carrega(){if(modelo)return Promise.resolve(modelo);if(carregando)return carregando;
- carregando=script().then(()=>Vosk.createModel('modelo-pt.tar.gz')).then(m=>{modelo=m;try{localStorage.setItem('guia_vosk','1');}catch(e){}return m;}).catch(e=>{carregando=null;throw e;});return carregando;}
+ carregando=script().then(()=>Vosk.createModel(new URL('modelo-pt.tar.gz',location.href).href)).then(m=>{modelo=m;try{localStorage.setItem('guia_vosk','1');}catch(e){}return m;}).catch(e=>{carregando=null;throw e;});return carregando;}
 async function ouvir(aoOuvir,aviso){
  const m=await carrega();
  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
