@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 21</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 22</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -563,7 +563,8 @@ function limpa(t){return (t||'').replace(/\[[^\]]*\]/g,'').replace(/\([^)]*\)/g,
 async function wikiHist(titulo,c){
  const u='https://pt.wikipedia.org/w/api.php?action=query&prop=extracts|coordinates&explaintext=1&exsectionformat=wiki&redirects=1&format=json&origin=*&titles='+encodeURIComponent(titulo);
  const j=await (await fetch(u)).json();const pg=Object.values(j.query.pages)[0];if(!pg||!pg.extract)return null;
- if(c&&c.la!=null){const co=pg.coordinates&&pg.coordinates[0];if(co?km(c.la,c.lo,co.lat,co.lon)>40:!(c.seguro||/\(/.test(titulo)||/brasil/i.test(pg.extract.slice(0,300))))return null;} // outra cidade com o mesmo nomeconst x=pg.extract;
+ if(c&&c.la!=null){const co=pg.coordinates&&pg.coordinates[0];if(co?km(c.la,c.lo,co.lat,co.lon)>40:!(c.seguro||/\(/.test(titulo)||/brasil/i.test(pg.extract.slice(0,300))))return null;} // outra cidade com o mesmo nome
+ const x=pg.extract;
  if(!/munic[ií]pio|distrito|cidade|povoado|vila|comuna|freguesia|concelho|localidade|aldeia|condado|prov[ií]ncia|departamento|cant[ãa]o|regi[ãa]o|capital/i.test(x.slice(0,400)))return null;
  const m=x.match(/\n==+ ?Hist[óo]ria[^=]*==+\n([\s\S]*?)(\n==[^=]|$)/);let base=m?m[1].replace(/\n==+[^=]+==+\n/g,'\n'):x.split('\n==')[0];
  let fr=frases(limpa(base)).filter(s=>s.length>25&&s.length<320);
