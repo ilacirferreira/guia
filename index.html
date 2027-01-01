@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 22</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 23</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -605,7 +605,7 @@ async function preparaCidades(aviso,pts,extra){
   aviso&&aviso(`Procurando as cidades da rota… ${Math.round(100*(i+1)/ch.length)}%`);}
  const cs=[...lista.values()].filter(c=>!jaFeita(c));let n=0;
  const antigo=new Map((AUTO.cid||[]).map(c=>[c.id,c]));
- for(const c of cs){const v=antigo.get(c.id);if(v&&v.h!==undefined){c.h=v.h;continue;}
+ for(const c of cs){const v=antigo.get(c.id);if(v&&v.h){c.h=v.h;continue;}
   c.h=await wikiCidade(c);n++;aviso&&aviso(`Buscando a história das cidades… ${n} de ${cs.length}`);}
  // lugares de cada cidade já guardados, para o Guia contar sozinho quando o GPS entrar nela, mesmo sem sinal
  const falta=cs.filter(c=>!lsA.get('guia_poi_'+c.id,null));
