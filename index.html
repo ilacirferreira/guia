@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 12</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 13</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -54,7 +54,7 @@ button.pri{background:var(--pri);color:#fff}button.sol{background:var(--sol);col
 </style>
 <main>
  <div class="g2" id="inicio"><button class="sol" id="bviagem" style="font-size:20px">Começar viagem</button><button class="pri" id="bsim">Simular no computador</button></div>
- <div class="card" id="cidades"><div class="mini" style="margin-bottom:8px;font-weight:700">Cidades detalhadas</div><div id="listaCid"></div></div>
+ <div class="card" id="cidades"><div class="mini" style="margin-bottom:8px;font-weight:700">Cidades detalhadas</div><div id="listaCid"></div><button class="sol" id="bAqui" style="min-height:46px;font-size:16px;margin-top:6px">📍 Passear pela cidade onde estou</button><p class="mini" style="margin:6px 0 0">Para qualquer cidade: o Guia acha a cidade pelo GPS, busca a história e os pontos (praças, igrejas, escolas, ginásios) e vai contando.</p></div>
  <div id="btns" class="hide" style="display:flex;flex-direction:column;gap:12px">
   <button class="pri" id="falar" style="font-size:20px;min-height:66px">Falar com o guia</button>
   <div class="g3"><button id="pausa">Pausar</button><button id="rep">Repetir</button><button id="pula">Pular</button></div>
@@ -102,10 +102,11 @@ select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(-
   <span>Repetições</span><select id="novas"><option value="1">Só o que ainda não ouvi</option><option value="0">Contar tudo sempre</option></select>
   <span>Córregos sem nome</span><select id="semnome"><option value="1">Anunciar</option><option value="0">Pular</option></select>
   <span>Simulação</span><select id="vel"><option value="20">20× mais rápido</option><option value="60">60×</option><option value="150">150×</option></select>
-   <span>Descobertas do caminho</span><select id="desc"><option value="tudo">Cachoeiras, comida da roça e história</option><option value="natureza">Só natureza</option><option value="comida">Só comida</option><option value="nao">Não avisar</option></select>
+   <span>Cidades perto da rota</span><select id="alcance"><option value="30">Até 30 km da estrada</option><option value="50">Até 50 km</option><option value="100">Até 100 km</option><option value="0">Não avisar</option></select>
+  <span>Descobertas do caminho</span><select id="desc"><option value="tudo">Cachoeiras, comida da roça e história</option><option value="natureza">Só natureza</option><option value="comida">Só comida</option><option value="nao">Não avisar</option></select>
   <span>Avisar chuva à frente</span><select id="chuva"><option value="forte">Só chuva forte e temporal</option><option value="qualquer">Qualquer chuva</option><option value="nao">Não avisar</option></select>
   <span>Voz sem internet</span><select id="vozoff"><option value="auto">Quando não houver sinal</option><option value="sempre">Sempre</option><option value="nunca">Não usar</option></select>
- </div><p class="mini" id="prep"></p><button id="baixarVoz" style="min-height:44px;font-size:15px;margin-bottom:8px">Baixar a voz sem internet (32 MB, use o Wi-Fi)</button><button id="esquecer" style="min-height:44px;font-size:15px">Apagar o histórico do que já ouvi</button></details>
+ </div><p class="mini" id="prep"></p><button id="bPrepCid" style="min-height:44px;font-size:15px;margin-bottom:4px">Preparar as cidades da rota (use o Wi-Fi)</button><p class="mini" id="stCid"></p><button id="baixarVoz" style="min-height:44px;font-size:15px;margin-bottom:8px">Baixar a voz sem internet (32 MB, use o Wi-Fi)</button><button id="esquecer" style="min-height:44px;font-size:15px">Apagar o histórico do que já ouvi</button></details>
  <details class="card"><summary>Comandos de voz</summary><ul>
   <li>"Onde tem posto?" · "hospital mais perto" · "telefones de emergência"</li>
   <li>"Que serra é essa à direita?" · "quanto falta?" · "vai chover?"</li><li>"Tem cachoeira perto?" · "onde tem restaurante?" · "o que tem perto?"</li>
@@ -422,7 +423,9 @@ function frasesNovas(grupo,titulo,textos,valido){
 function frente(la,lo){if(E.rumo==null||E.vel<3)return true;return difAng(E.rumo,rumo(E.pos.la,E.pos.lo,la,lo))<100;}
 function motor(){
  const p=E.pos;if(!p)return;const sim=E.modo==='sim';
- E.cid=E.soCidade||CIDS.find(c=>km(p.la,p.lo,c.la,c.lo)<c.r)||null;E.cidade=!!E.cid;
+ E.cid=E.soCidade||CIDS.find(c=>km(p.la,p.lo,c.la,c.lo)<c.r)||AUTOC.find(c=>km(p.la,p.lo,c.la,c.lo)<c.r)||null;E.cidade=!!E.cid;
+ if(E.cid&&E.cid.auto&&!E.cid.pts[1]&&!E.cid.busca){E.cid.busca=1;carregaPois(E.cid).catch(()=>{E.cid.busca=0;});}
+ if(!E.soCidade)cidadesPerto(p);
  if(E.soCidade){cidadePts(p,sim);estado();return;}
  E.fora=!E.cidade&&distRota(p.la,p.lo)>(sim?99:4);
  // cidades e pontos da estrada
@@ -449,7 +452,7 @@ function motor(){
  // modo cidade
  if(E.cidade)cidadePts(p,sim);
  estado();}
-function cidadePts(p,sim){E.cid.pts.forEach(c=>{if(feito.has(c.id))return;if(!E.soCidade&&/_hist$/.test(c.id))return;
+function cidadePts(p,sim){E.cid.pts.forEach(c=>{if(feito.has(c.id))return;if(!E.soCidade&&/_hist$/.test(c.id)&&!E.cid.auto)return;
   const d=km(p.la,p.lo,c.la,c.lo),hist=/_hist$/.test(c.id),rc=raio(c);
   const chega=sim?d<=Math.max(1.0,c.r):(d<=rc||(!hist&&frente(c.la,c.lo)&&d<=rc+Math.max(0.05,E.vel*0.01)));
   if(!chega)return;feito.add(c.id);
@@ -502,7 +505,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function comeca(m){E.modo=m;$('inicio').classList.add('hide');$('cidades').classList.add('hide');$('btns').classList.remove('hide');acordar();teclasVolante();
  const u=new SpeechSynthesisUtterance(' ');u.lang='pt-BR';speechSynthesis.speak(u);
  if(saudacao())setTimeout(()=>responde(saudacao()+'Eu vou contando o caminho.'),600);}
-function gpsStart(){comeca('gps');
+function gpsStart(){comeca('gps');if(!E.soCidade&&navigator.onLine&&(AUTO.alc!==+(AJ.alcance||30)||!AUTO.cid.length))preparaCidades().catch(()=>{});
  if(!navigator.geolocation){$('gps').textContent='sem GPS';return;}
  navigator.geolocation.watchPosition(g=>{if(g.coords.accuracy>80)return;E.prec=g.coords.accuracy;novaPos(g.coords.latitude,g.coords.longitude,g.coords.speed,g.timestamp,g.coords.heading);},
   e=>{$('gps').textContent='GPS bloqueado';$('agora').textContent='Esta página não tem acesso ao GPS. Para a viagem, abra a versão instalada no celular.';},{enableHighAccuracy:true,maximumAge:1000,timeout:15000});}
@@ -521,10 +524,86 @@ $('bsim').onclick=()=>{comeca('sim');$('bparada').classList.remove('hide');let t
   const q=posEm(perc),kmh=(q.i>=iCid||E.cidade)?40:100;perc=Math.min(sT,perc+kmh*(+AJ.vel)*dt);const r=posEm(perc);
   novaPos(r.la,r.lo,kmh/3.6,ts);$('barra').firstElementChild.style.width=(100*perc/sT)+'%';},250);};
 // cidades detalhadas: passear (GPS) ou simular
+$('bAqui').onclick=()=>cidadeAqui();
 $('listaCid').innerHTML=CIDS.map((c,i)=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><div style="flex:1"><b>${c.n}</b><div class="mini">${c.pts.length} lugares</div></div><button class="sol" style="min-height:44px;font-size:15px;width:auto;padding:0 14px" data-p="${i}">Passear</button><button class="pri" style="min-height:44px;font-size:15px;width:auto;padding:0 14px" data-s="${i}">Simular</button></div>`).join('');
 $('listaCid').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const c=CIDS[+(b.dataset.p??b.dataset.s)];E.soCidade=c;
  if(b.dataset.p!=null)gpsStart();else{const ids=c===CID?['bsb_plano',...c.tour]:c.tour;montaSim(ids.map(id=>{const x=c.pts.find(y=>y.id===id);return[x.la,x.lo];}),0);$('bsim').onclick();}};
 $('bparada').onclick=()=>{paradaAte=Date.now()+30000;};
+
+// ---------- Motor automático: cidades da rota e dos arredores ----------
+const OVP=['https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+async function ovp(q){for(const u of OVP){for(let k=0;k<2;k++){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q)});const t=await r.text();if(t.trim().startsWith('{'))return JSON.parse(t).elements;}catch(e){}await new Promise(r=>setTimeout(r,2500));}}throw new Error('mapa indisponível');}
+const lsA={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let AUTO=lsA.get('guia_auto',{alc:0,cid:[]});
+const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const NOMES_FEITOS=new Set([...LUG.map(l=>norm(l.n)),...CIDS.map(c=>norm(c.n))]);
+const raioCid=c=>c.tipo==='city'?5:c.tipo==='town'?2.5:1.2;
+function limpa(t){return (t||'').replace(/\[[^\]]*\]/g,'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').replace(/ ([,.;:])/g,'$1').trim();}
+async function wikiHist(titulo){
+ const u='https://pt.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&format=json&origin=*&titles='+encodeURIComponent(titulo);
+ const j=await (await fetch(u)).json();const pg=Object.values(j.query.pages)[0];if(!pg||!pg.extract)return null;const x=pg.extract;
+ if(!/munic[ií]pio|distrito|cidade|povoado|vila/i.test(x.slice(0,400)))return null;
+ const m=x.match(/\n==+ ?Hist[óo]ria[^=]*==+\n([\s\S]*?)(\n==[^=]|$)/);let base=m?m[1].replace(/\n==+[^=]+==+\n/g,'\n'):x.split('\n==')[0];
+ const fr=(limpa(base).match(/[^.!?]+[.!?]+/g)||[]).map(s=>s.trim()).filter(s=>s.length>25&&s.length<320);
+ return fr.slice(0,m?6:3).join(' ')||null;}
+async function preparaCidades(aviso){
+ const alc=+(AJ.alcance||30),dg=alc/100,lista=new Map();aviso&&aviso('Procurando as cidades da rota…');
+ for(let i=1;i<ROTA.length;i++){const[a,b]=ROTA[i-1],[c,d]=ROTA[i];
+  const bb=`(${Math.min(a,c)-dg},${Math.min(b,d)-dg},${Math.max(a,c)+dg},${Math.max(b,d)+dg})`;
+  const el=await ovp(`[out:json][timeout:60];node${bb}[place~"^(city|town|village)$"][name];out tags;`);
+  el.forEach(e=>{const dr=distRota(e.lat,e.lon);if(dr>alc)return;if(e.tags.place==='village'&&dr>Math.min(alc,15))return;
+   lista.set(e.id,{id:e.id,n:e.tags.name,la:e.lat,lo:e.lon,tipo:e.tags.place,wiki:(e.tags.wikipedia||'').replace(/^pt:/,''),dr:+dr.toFixed(1)});});
+  aviso&&aviso(`Procurando as cidades da rota… ${Math.round(100*i/(ROTA.length-1))}%`);}
+ const cs=[...lista.values()].filter(c=>!NOMES_FEITOS.has(norm(c.n)));let n=0;
+ const antigo=new Map((AUTO.cid||[]).map(c=>[c.id,c]));
+ for(const c of cs){const v=antigo.get(c.id);if(v&&v.h!==undefined){c.h=v.h;continue;}
+  try{c.h=await wikiHist(c.wiki||c.n)||'';}catch(e){c.h='';}n++;aviso&&aviso(`Buscando a história das cidades… ${n} de ${cs.length}`);}
+ AUTO={alc,t:Date.now(),cid:cs};lsA.set('guia_auto',AUTO);montaAuto();aviso&&aviso(`Pronto: ${cs.length} cidades guardadas (${cs.filter(c=>c.h).length} com história).`);return cs.length;}
+// pontos de interesse de uma cidade (buscados na primeira vez, depois guardados)
+function tipoPoi(t){if(t.amenity==='place_of_worship')return 'igreja';if(t.amenity==='townhall')return 'prefeitura';if(t.amenity==='school')return 'escola';if(t.amenity==='hospital')return 'hospital';
+ if(t.amenity==='library')return 'biblioteca';if(t.amenity==='marketplace')return 'mercado';if(t.amenity==='bus_station')return 'rodoviaria';if(t.tourism==='museum')return 'museu';
+ if(t.railway==='station'||t.railway==='halt')return 'estacao';if(t.leisure==='stadium')return 'estadio';if(t.leisure==='sports_centre')return 'ginasio';if(t.leisure==='park')return /bosque/i.test(t.name)?'bosque':'praca';
+ if(t.tourism)return 'atracao';if(t.historic)return 'historico';return 'lugar';}
+function quemNome(n){const m=n.match(/(?:Prof(?:essora?|\.)?|Dr\.?|Doutor(?:a)?|Padre|Cel(?:\.|onel)?|Prefeito|Vereador|Dom)\s+(.+)$/i)||n.match(/^(?:Praça|Largo|Bosque|Parque|Escola(?: Estadual| Municipal)?(?: de Ensino Fundamental| EMEF| EE)?|Ginásio(?: de Esportes)?|Estádio(?: Municipal)?|Biblioteca(?: Municipal)?|Centro Poliesportivo)\s+(?:d[aoe]s?\s+)?(.+)$/i);return m?m[1].trim():'';}
+function textoPoi(p){const n=p.n,q=quemNome(n),hom=q&&!/^(da|do|de)\b/i.test(q)&&/^[A-ZÁÉÍÓÚÂÊÔÃÕ]/.test(q)&&!/Matriz|Centro|Saúde|Fepasa|Cidade|Bandeira|Independência|República/.test(q)?` O nome homenageia ${q}.`:'';
+ const T={praca:`Esta é a ${n}, uma das praças da cidade.`,bosque:`Este é o ${n}, um pedaço de sombra e verde na cidade.`,igreja:`Esta é a ${n}.`,prefeitura:`Aqui fica a ${/prefeitura/i.test(n)?n:'Prefeitura, '+n}.`,escola:`Esta é a ${n}.`,
+ hospital:`Este é o ${n}. Se alguém precisar de atendimento, é aqui.`,biblioteca:`Esta é a ${n}.`,mercado:`Este é o ${n}, bom lugar para conhecer os sabores da região.`,rodoviaria:`Aqui fica o ${n}.`,
+ museu:`Aqui fica o ${n}. Vale a visita para conhecer a história da cidade.`,estacao:`Aqui fica a estação ${n}. Muitas cidades do interior nasceram em volta dos trilhos.`,estadio:`Este é o ${n}, o estádio da cidade.`,ginasio:`Este é o ${n}, a casa dos jogos de quadra da cidade.`,
+ atracao:`Aqui fica ${n}.`,historico:`Aqui fica ${n}, um lugar marcado como histórico.`,lugar:`Aqui fica ${n}.`};
+ return (T[p.k]||T.lugar)+hom;}
+async function carregaPois(c){if(c.pts&&c.pts.length>1)return;const key='guia_poi_'+c.id;let ps=lsA.get(key,null);
+ if(!ps){if(!navigator.onLine)return;const r=Math.round(raioCid(c)*1000);
+  const el=await ovp(`[out:json][timeout:60];(nwr(around:${r},${c.la},${c.lo})[leisure~"^(park|stadium|sports_centre)$"][name];nwr(around:${r},${c.la},${c.lo})[amenity~"^(place_of_worship|townhall|school|hospital|library|marketplace|bus_station)$"][name];nwr(around:${r},${c.la},${c.lo})[tourism~"^(museum|attraction|viewpoint)$"][name];nwr(around:${r},${c.la},${c.lo})[historic][name];node(around:${r},${c.la},${c.lo})[railway~"^(station|halt)$"][name];);out center tags 60;`);
+  const vistos=new Set();ps=[];el.forEach(e=>{const n=e.tags.name;if(!n||vistos.has(norm(n))||/testemunhas|salão do reino|assembleia de deus|universal/i.test(n))return;vistos.add(norm(n));
+   ps.push({id:'poi_'+e.id,n,la:+(e.lat??e.center.lat).toFixed(5),lo:+(e.lon??e.center.lon).toFixed(5),k:tipoPoi({...e.tags})});});
+  lsA.set(key,ps);}
+ c.pts=[c.pts[0],...ps.map(p=>({id:p.id,n:p.n,la:p.la,lo:p.lo,r:0.1,t:textoPoi(p)}))];c.tour=c.pts.map(x=>x.id);}
+// cidades automáticas viram "cidades" do motor
+let AUTOC=[];
+function montaAuto(){AUTOC=(AUTO.cid||[]).map(c=>({n:c.n,la:c.la,lo:c.lo,r:raioCid(c),auto:true,id:c.id,tipo:c.tipo,dr:c.dr,h:c.h,
+ pts:[{id:'a'+c.id+'_hist',n:c.n,la:c.la,lo:c.lo,r:raioCid(c),t:`Chegando em ${c.n}. `+(c.h||'Ainda não tenho a história desta cidade. Se alguém do carro conhecer, conte para o Guia.')}]}));}
+montaAuto();
+// avisar das cidades próximas quando ficam de lado, dentro do alcance
+let ultCidPerto=0;const minD={};
+function cidadesPerto(p){if(!AUTOC.length||E.soCidade||AJ.alcance==='0')return;const alc=+(AJ.alcance||30);const agora=Date.now();
+ AUTOC.forEach(c=>{const k='perto_'+c.id;if(feito.has(k))return;const d=km(p.la,p.lo,c.la,c.lo);if(d<=c.r){feito.add(k);return;}
+  if(d>alc)return;const ant=minD[c.id]??1e9;minD[c.id]=Math.min(ant,d);if(d<=ant+0.3)return; // ainda se aproximando
+  if(c.tipo==='village'&&d>15)return;if(agora-ultCidPerto<150000)return;
+  feito.add(k);ultCidPerto=agora;const a=relAng(c.la,c.lo),lado=a==null?'':a>0?'à direita':'à esquerda';
+  const h=(c.h||'').match(/[^.!?]+[.!?]+/)?.[0]||'';
+  poe([{id:k,grupo:k,titulo:c.n,t:`A uns ${Math.round(d)} quilômetros ${lado?lado+' ':''}fica ${c.tipo==='village'?'o povoado de':'a cidade de'} ${c.n}.`+(h?' '+h.trim():''),valido:()=>true,nv:2,fi:0}]);});}
+// passeio automático pela cidade onde estou
+async function cidadeAqui(){if(!navigator.geolocation)return;$('agoraLbl').textContent='Cidade onde estou';$('agora').textContent='Localizando…';
+ navigator.geolocation.getCurrentPosition(async g=>{const la=g.coords.latitude,lo=g.coords.longitude;
+  const fixa=CIDS.find(c=>km(la,lo,c.la,c.lo)<c.r);if(fixa){E.soCidade=fixa;gpsStart();return;}
+  try{$('agora').textContent='Procurando a cidade e os pontos de interesse…';
+   const el=await ovp(`[out:json][timeout:30];node(around:15000,${la},${lo})[place~"^(city|town|village)$"][name];out tags;`);
+   if(!el.length){$('agora').textContent='Não achei uma cidade por perto.';return;}
+   el.sort((a,b)=>km(la,lo,a.lat,a.lon)-km(la,lo,b.lat,b.lon));const e=el[0];
+   let c=AUTOC.find(x=>x.id===e.id);if(!c){const h=await wikiHist((e.tags.wikipedia||'').replace(/^pt:/,'')||e.tags.name).catch(()=>null);
+    c={n:e.tags.name,la:e.lat,lo:e.lon,tipo:e.tags.place,id:e.id,auto:true,h,r:0};c.r=raioCid(c);c.pts=[{id:'a'+e.id+'_hist',n:c.n,la:c.la,lo:c.lo,r:c.r,t:`Bem-vindo a ${c.n}. `+(h||'Ainda não tenho a história desta cidade. Se alguém do carro conhecer, conte para o Guia.')}];}
+   await carregaPois(c);E.soCidade=c;gpsStart();}catch(x){$('agora').textContent='Sem acesso ao mapa agora. Tente de novo com internet.';}},
+  ()=>{$('agora').textContent='Preciso do GPS liberado.';},{enableHighAccuracy:true,timeout:15000});}
 
 // ---------- Comandos (botões, volante e voz) ----------
 function cala(){speechSynthesis.cancel();if(E.audio){E.audio.onended=null;E.audio.onerror=null;E.audio.pause();E.audio=null;}}
@@ -573,6 +652,9 @@ function ouveOff(era){$('falar').textContent=VozOff.baixada()?'Preparando…':'B
 $('falar').onclick=()=>{const era=pausado;if(!era)cmd('pausa');
  const off=window.VozOff&&AJ.vozoff!=='nunca'&&(AJ.vozoff==='sempre'||!navigator.onLine||!SR);
  if(off)ouveOff(era);else if(SR)ouveChrome(era);else{$('agora').textContent='Este navegador não reconhece voz. No celular, use o Chrome.';if(!era)cmd('continua');}};
+$('alcance').value=AJ.alcance||'30';$('alcance').onchange=()=>{AJ.alcance=$('alcance').value;salvaAj();};
+$('bPrepCid').onclick=()=>{if(!navigator.onLine){$('stCid').textContent='Precisa de internet.';return;}$('bPrepCid').disabled=true;preparaCidades(t=>{$('stCid').textContent=t;}).catch(x=>{$('stCid').textContent='Não consegui agora: '+x.message;}).finally(()=>{$('bPrepCid').disabled=false;});};
+$('stCid').textContent=AUTO.cid.length?`${AUTO.cid.length} cidades guardadas até ${AUTO.alc} km da estrada.`:'Nenhuma cidade guardada ainda.';
 $('desc').value=AJ.desc||'tudo';$('desc').onchange=()=>{AJ.desc=$('desc').value;salvaAj();};
 $('chuva').value=AJ.chuva||'forte';$('chuva').onchange=()=>{AJ.chuva=$('chuva').value;salvaAj();};
 $('gravada').value=AJ.gravada||'1';$('gravada').onchange=()=>{AJ.gravada=$('gravada').value;salvaAj();};
