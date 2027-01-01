@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 18</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 19</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -53,6 +53,12 @@ button.pri{background:var(--pri);color:#fff}button.sol{background:var(--sol);col
 .hide{display:none!important}
 </style>
 <main>
+ <div class="card" id="rota"><div class="mini" style="margin-bottom:6px;font-weight:700">Minha rota</div><p class="mini" id="rotaAtual" style="margin:0 0 8px"></p>
+  <details id="rotaNova"><summary class="mini" style="cursor:pointer;font-weight:700">🗺️ Nova rota, em qualquer lugar do mundo</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+  <input id="rDe" placeholder="De (vazio = onde estou agora)" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--linha);background:var(--card);color:var(--ink);width:100%;box-sizing:border-box"><select id="sDe" class="hide" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--linha);background:var(--card);color:var(--ink);width:100%;box-sizing:border-box"></select>
+  <input id="rPara" placeholder="Para (cidade, endereço ou lugar)" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--linha);background:var(--card);color:var(--ink);width:100%;box-sizing:border-box"><select id="sPara" class="hide" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--linha);background:var(--card);color:var(--ink);width:100%;box-sizing:border-box"></select>
+  <button class="pri" id="bRota" style="min-height:48px;font-size:16px">Traçar e preparar (use o Wi-Fi)</button><p class="mini" id="stRota" style="margin:0">O Guia traça o caminho e guarda no celular as cidades com a história e os lugares de cada uma, os postos, os hospitais, as serras, os rios e as ferrovias, para contar mesmo sem sinal.</p></div></details>
+  <button id="bRotaPB" class="hide" style="min-height:44px;font-size:15px;margin-top:8px">Voltar para a rota Pontal–Brasília</button></div>
  <div class="g2" id="inicio"><button class="sol" id="bviagem" style="font-size:20px">Começar viagem</button><button class="pri" id="bsim">Simular no computador</button></div>
  <div class="card" id="cidades"><div class="mini" style="margin-bottom:8px;font-weight:700">Cidades detalhadas</div><div id="listaCid"></div><button class="sol" id="bAqui" style="min-height:46px;font-size:16px;margin-top:6px">📍 Passear pela cidade onde estou</button><p class="mini" style="margin:6px 0 0">Para qualquer cidade: o Guia acha a cidade pelo GPS, busca a história e os pontos (praças, igrejas, escolas, ginásios) e vai contando.</p></div>
  <div id="btns" class="hide" style="display:flex;flex-direction:column;gap:12px">
@@ -116,7 +122,7 @@ select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(-
  <details class="card"><summary>Ideias para o futuro</summary><p><b>A missão do Guia:</b> ser o nativo de cada cidade e região, aquele morador que conta o que não está no circuito turístico: por que a rua tem esse nome, de quem era o casarão, o causo da ponte velha, onde se come de verdade. Separando sempre o que é fato do que é causo.</p><ul><li><b>Moradores contando as histórias</b> da sua cidade no próprio app, e viajantes avisando o que encontraram.</li>
   <li><b>Modo a pé:</b> celular no bolso e fone no ouvido, narrando enquanto se caminha.</li>
   <li><b>Levar a pé até um endereço:</b> a igreja da missa de domingo, o percurso do treino de sábado, com as direções e as histórias do caminho.</li>
-  <li><b>Perguntas livres com internet.</b></li><li><b>Estrada em tempo real:</b> com sinal, buscar e guardar chuva à frente, condição da pista, rodovias interditadas e trânsito parado; avisar com antecedência, pelos critérios de cada usuário, para dar tempo de mudar de rota.</li><li><b>Modo crianças:</b> histórias, curiosidades e brincadeiras do caminho para entreter os pequenos ("quem vê primeiro a ponte?", "quantos bois vamos contar?").</li>
+  <li><b>Perguntas livres com internet.</b></li><li><b>Estrada em tempo real:</b> com sinal, buscar e guardar chuva à frente, condição da pista, rodovias interditadas e trânsito parado; avisar com antecedência, pelos critérios de cada usuário, para dar tempo de mudar de rota.</li><li><b>Animador das crianças:</b> como numa festa no condomínio, o Guia anima os pequenos chamando cada um pelo nome, com brincadeiras (adivinhas, "quem vê primeiro", contar vacas e pontes, caça às cores), músicas para cantar junto e histórias do caminho, por faixa de idade.</li>
   <li><b>Palavra de ativação:</b> dizer "Guia…" sem tocar no celular.</li>
   <li><b>Perfis por pessoa</b>, <b>voz neural de estúdio</b> e <b>biblioteca de lugares</b> que cresce a cada viagem.</li>
   <li><b>Restaurantes e pousadas</b> do caminho, e o <b>modo cidade</b> para outros destinos.</li></ul></details>
@@ -306,6 +312,14 @@ const HOSP_RT=[[-16.76241, -47.61079, "Hospital Municipal de Cristalina", "h", "
 const HOSP_BSB=[[-15.78495, -47.88285, "Hospital Regional da Asa Norte, HRAN", "h", "yes", ""], [-15.80031, -47.88858, "Hospital de Base do Distrito Federal", "h", "yes", ""], [-15.77173, -47.87361, "Hospital Universitário de Brasília", "h", "yes", ""], [-15.82796, -47.92999, "Hospital Santa Lúcia", "h", "yes", ""], [-15.82697, -47.93045, "Hospital Santa Luzia", "h", "yes", ""], [-15.84563, -47.88211, "Hospital Brasília", "h", "yes", ""], [-15.84177, -47.8857, "Hospital Daher", "h", "yes", ""], [-15.82022, -47.92645, "Hospital Planalto", "h", "yes", ""], [-15.81328, -47.91244, "Hospital Alvorada", "h", "yes", ""], [-15.73564, -47.8955, "Hospital Santa Lúcia Prontonorte", "h", "yes", ""], [-15.78144, -47.78173, "Hospital da Região Leste", "h", "yes", ""], [-15.81499, -47.91486, "Hospital Naval de Brasília", "h", "yes", ""], [-15.82791, -47.92855, "Pronto Atendimento Infantil, PAI", "h", "yes", ""], [-15.8238, -47.89711, "Hospital Materno Infantil de Brasília", "h", "", ""], [-15.80222, -47.9355, "Hospital das Forças Armadas", "h", "", ""], [-15.75831, -47.91754, "Hospital da Criança de Brasília", "h", "", ""], [-15.84705, -47.88303, "Victoria Medical Center", "h", "yes", ""]];
 window.NAT=[[-19.5846, -48.0055, "o Pico da Galga, com 974 metros, na Serra da Galga, onde apareceram fósseis de dinossauros durante a duplicação da BR-050", "peak"], [-17.7842, -47.7656, "a Serra do Facão", "ridge"], [-16.6908, -47.7648, "a Serra dos Topázios", "ridge"], [-20.0448, -47.7147, "a Represa de Igarapava, no Rio Grande", "water"], [-18.41, -47.7753, "o lago da usina de Emborcação, no Rio Paranaíba", "water"], [-15.7915, -47.846, "o Lago Paranoá", "water"], [-16.4444, -47.7854, "o reservatório da pequena usina São Bartolomeu", "water"], [-16.5926, -47.8142, "o reservatório da pequena usina Gameleira", "water"], [-19.0181, -48.2694, "a Represa do Bom Jardim", "water"]];
 window.AUDIO_IDX=["10lg2wb", "10mqx11", "10p28q7", "10xo4yx", "10y0t9d", "10zsf3j", "112du61", "113yu5m", "114do4f", "11eakxk", "11jlrpr", "11nx7zw", "11q4mee", "12am55v", "12f9dsk", "12nz9ep", "1317i3o", "138w9ui", "139nhe9", "13glfki", "13se8cw", "13u8rwh", "14mvndb", "14q6ca0", "1508zf", "15brrz3", "15n7a63", "15rlxco", "16j6jo", "16o4dqu", "173vu23", "17562wj", "17rbyuw", "17yhbh3", "181vo61", "183w1aw", "18evon6", "18i2y2s", "18ls0c6", "18ml10c", "18mmj03", "18n5jkn", "18p0rnz", "18w9a8r", "18wsvop", "191qp5h", "198twqk", "19d3dok", "19ilbhp", "19jq2kc", "19ng1wy", "1a2midu", "1ac8x0s", "1amcndz", "1asqbus", "1avrvwm", "1b2rj1q", "1b45r0o", "1bgxzzt", "1bipy2r", "1bl4x1f", "1bq2bk7", "1brv33c", "1buo7jy", "1bvmgmd", "1bxeojc", "1c02ixv", "1cfubkl", "1cfztfk", "1cjx53v", "1db1nib", "1e6xs6u", "1eb9jjb", "1edav8q", "1erfpkf", "1evlyfw", "1ey39cl", "1eyk7ol", "1fk4cor", "1fn2ayu", "1fy9221", "1gj5v53", "1gnumpr", "1gnwag4", "1gnwuet", "1gw0evf", "1h2gidn", "1h42mzi", "1hjc7ia", "1hmqawk", "1hr7ug0", "1icuqm2", "1ilu0ho", "1is2e2q", "1j38lbk", "1jbalf0", "1jlmb5j", "1jviok7", "1jyb16m", "1k4ybia", "1k5ilwn", "1kjgfyi", "1kmcp2w", "1lhyb9t", "1luuvug", "1md7m2q", "1mdfld5", "1mdr4ju", "1mu35n3", "1mx8np8", "1nd4s6e", "1nfiik7", "1nipyb2", "1nmk1eh", "1nzph22", "1omgwb4", "1p1zwjt", "1pajhi", "1pm7ry7", "1pmma1q", "1pz7svg", "1r49gik", "1rhdcjm", "1rkgmxd", "1rw132d", "1rw6oyy", "1s9dxl1", "1sodu8", "1tcy7wr", "1tftgzt", "1u47zte", "1u63shy", "1uu0ubf", "1v11qpg", "1vwe38x", "1wcs7qq", "1wf26v2", "1whvqh8", "1wjfij3", "1wn0o69", "1ww217t", "1ygo7nj", "1ykgd0a", "2iy24y", "2l8oqr", "2nfq75", "3lc62q", "3v23ue", "40bwa1", "46ax8t", "48nv9h", "4acvgi", "4cmp1l", "4grb0p", "4p0hwa", "5lcbud", "5yvfxl", "6bzw2n", "6efhcb", "6vle7a", "6z3bmf", "74lnbp", "78o4v1", "7m3b87", "7sb7id", "7sdpbe", "89nqu9", "8e10fk", "8g5qhy", "8r92fq", "92kuqa", "9b636r", "9h90nz", "acuc2k", "aurixf", "b2uvmv", "bi9gl6", "c72g8q", "chryaa", "ci3hde", "cix2se", "ciy1i8", "cyxl1a", "czgrvh", "d60lc4", "dcxv35", "doe8d4", "dojm1b", "dupij5", "dusd0s", "dxeari", "dyr6yb", "e4x4t9", "ei1ocf", "eso828", "eucb60", "fbj3vm", "fmdpq", "fn5rmd", "frvj9v", "ftpibp", "g1d4pq", "g5s88p", "ggfen1", "gwlbwf", "gwnqtf", "gzyes7", "hiflp1", "hkc7e9", "iazv6", "idxou7", "ihhw0j", "isr2ct", "jc1krm", "jc8oie", "jdoi19", "jnk9e7", "jrhmqo", "kat0en", "kazeyp", "kky86d", "l85m75", "l8eo16", "lwjgl1", "lwxmx0", "mdon6e", "mgpdp", "mlpquc", "mmi240", "mppvru", "mrpbjl", "mvr79", "n6hre0", "nbkar1", "nfxjqy", "nohtk1", "npe086", "nrq4pg", "o69igf", "obglsx", "oj7tb3", "oso83s", "oujpgz", "p2of9m", "paklsm", "pdhsx2", "pefx49", "pirkiv", "pm43qu", "q0hoc0", "q82nlf", "qb4yo7", "qbmibb", "qjbxv", "qp1xfq", "qs9vtc", "r9i6xv", "sdi0nn", "swenhh", "tli53h", "u0zi5o", "u5zkba", "v225xo", "vl7hmn", "wjorgr", "xv42db", "y3qla2", "yaouzn", "ydwpch", "ye9a26", "yfbnx4", "yo0lgu", "ypmtu5", "z0bdvm", "z2a8jq", "z3kiit", "z9wm6k", "zfzjen", "zkodnl", "znr8i9", "zpfayp"];
+// ---------- Rota livre: dados da rota escolhida pelo viajante (guardados no aparelho) ----------
+window.RL=(()=>{try{const r=JSON.parse(localStorage.getItem('guia_rota')||'null');return r&&r.pts&&r.pts.length>1?r:null;}catch(e){return null;}})();
+if(window.RL){const R0=Math.PI/180,kmP=(a,b,c,d)=>{const x=(c-a)*R0,y=(d-b)*R0,h=Math.sin(x/2)**2+Math.cos(a*R0)*Math.cos(c*R0)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h));};
+ const pts=RL.pts;let s=90,w=180,n=-90,e=-180;pts.forEach(([a,b])=>{s=Math.min(s,a);n=Math.max(n,a);w=Math.min(w,b);e=Math.max(e,b);});
+ const perto=(la,lo,lim)=>{const m=lim/100;if(la<s-m||la>n+m||lo<w-m*2||lo>e+m*2)return false;for(const p of pts)if(kmP(la,lo,p[0],p[1])<lim+0.8)return true;return false;};
+ const junta=(arr,lim,novos)=>{const k=arr.filter(x=>perto(x[0],x[1],lim)),v=new Set(k.map(x=>x[0].toFixed(3)+','+x[1].toFixed(3)));arr.length=0;arr.push(...k,...(novos||[]).filter(x=>!v.has(x[0].toFixed(3)+','+x[1].toFixed(3))));};
+ junta(POSTOS_RT,1.5,RL.postos);junta(HOSP_RT,15,RL.hosp);junta(window.NAT,25,RL.nat);junta(XD,0.3,RL.xd);}
+
 {
 const $=id=>document.getElementById(id);
 const R=Math.PI/180;
@@ -336,7 +350,10 @@ function montaX(){X=XD.map(([la,lo,k,n,tp],j)=>{
  const a=X.filter(x=>!x.t.startsWith('Cruzando')).length;$('prep').textContent=`No trajeto: ${LUG.length} cidades e pontos de história, ${a} rios e córregos, ${X.length-a} ferrovias, ${DES.length} atrações fora da estrada e ${CID.pts.length} locais em Brasília.`;}
 montaX();
 // rota (para saber se está fora dela)
-const ROTA=LUG.map(l=>[l.la,l.lo]);
+const RL=window.RL||null,ROTA_ID=RL?RL.id:'pb';
+const ROTA=RL?RL.pts:LUG.map(l=>[l.la,l.lo]);
+const RLACC=[0];for(let i=1;i<ROTA.length;i++)RLACC.push(RLACC[i-1]+km(ROTA[i-1][0],ROTA[i-1][1],ROTA[i][0],ROTA[i][1]));
+function posRota(la,lo){let b={d:1e9,s:0};for(let i=1;i<ROTA.length;i++){const[a1,b1]=ROTA[i-1],[a2,b2]=ROTA[i];let f=((la-a1)*(a2-a1)+(lo-b1)*(b2-b1))/(((a2-a1)**2+(b2-b1)**2)||1);f=Math.max(0,Math.min(1,f));const d=km(la,lo,a1+(a2-a1)*f,b1+(b2-b1)*f);if(d<b.d)b={d,s:RLACC[i-1]+(RLACC[i]-RLACC[i-1])*f};}return b;}
 function distRota(la,lo){let best=1e9;for(let i=1;i<ROTA.length;i++){const[a1,b1]=ROTA[i-1],[a2,b2]=ROTA[i];let f=((la-a1)*(a2-a1)+(lo-b1)*(b2-b1))/(((a2-a1)**2+(b2-b1)**2)||1);f=Math.max(0,Math.min(1,f));best=Math.min(best,km(la,lo,a1+(a2-a1)*f,b1+(b2-b1)*f));}return best;}
 
 // ---------- Estado ----------
@@ -424,7 +441,7 @@ function frasesNovas(grupo,titulo,textos,valido){
 // ---------- Motor: decide o que contar ----------
 function frente(la,lo){if(E.rumo==null||E.vel<3)return true;return difAng(E.rumo,rumo(E.pos.la,E.pos.lo,la,lo))<100;}
 function motor(){
- const p=E.pos;if(!p)return;const sim=E.modo==='sim';
+ const p=E.pos;if(!p)return;const sim=E.modo==='sim';if(E.silencio&&E.silencio[0]==='t'&&Date.now()>+E.silencio.slice(1))E.silencio=null;
  E.cid=E.soCidade||AUTOC.find(c=>km(p.la,p.lo,c.la,c.lo)<c.r)||CIDS.find(c=>km(p.la,p.lo,c.la,c.lo)<c.r)||null;E.cidade=!!E.cid;
  if(E.cid&&E.cid.auto&&!E.cid.pts[1]&&!E.cid.busca){E.cid.busca=1;carregaPois(E.cid).catch(()=>{E.cid.busca=0;});}
  if(!E.soCidade)cidadesPerto(p);
@@ -458,7 +475,7 @@ function cidadePts(p,sim){E.cid.pts.forEach(c=>{if(feito.has(c.id))return;if(!E.
   const d=km(p.la,p.lo,c.la,c.lo),hist=/_hist$/.test(c.id),rc=raio(c);
   const chega=sim?d<=Math.max(1.0,c.r):(d<=rc||(!hist&&frente(c.la,c.lo)&&d<=rc+Math.max(0.05,E.vel*0.01)));
   if(!chega)return;feito.add(c.id);
-  const it=frasesNovas(c.id,c.n,[[1,c.t],...histDoLugar(c.id).map(x=>[1,x])],()=>!E.pos||hist||km(E.pos.la,E.pos.lo,c.la,c.lo)<Math.max(0.3,raio(c)*2.5)||(frente(c.la,c.lo)&&km(E.pos.la,E.pos.lo,c.la,c.lo)<0.6));
+  const it=frasesNovas(c.id,c.n,[[1,c.t],...histDoLugar(c.id).map(x=>[1,x])],()=>!E.pos||hist||km(E.pos.la,E.pos.lo,c.la,c.lo)<Math.max(E.modo==='sim'?1.2:0.3,raio(c)*2.5)||(frente(c.la,c.lo)&&km(E.pos.la,E.pos.lo,c.la,c.lo)<0.6));
   it.forEach(x=>{if(!hist){x.la=c.la;x.lo=c.lo;}});
   if(hist)poe(it);else{fila=fila.filter(x=>!x.la||x.grupo===c.id||km(p.la,p.lo,x.la,x.lo)<0.5);poe(it,true);}});}
 // raio útil: prédios e praças pequenos; áreas grandes mantêm o raio
@@ -504,17 +521,17 @@ function teclasVolante(){ // mantém uma faixa muda tocando para receber os bot�
    for(const[k,f]of Object.entries(h)){try{navigator.mediaSession.setActionHandler(k,f);}catch(e){}}}}catch(e){}}
 async function acordar(){try{await navigator.wakeLock.request('screen');}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&E.modo)acordar();});
-function comeca(m){E.modo=m;$('inicio').classList.add('hide');$('cidades').classList.add('hide');$('btns').classList.remove('hide');acordar();teclasVolante();
+function comeca(m){E.modo=m;$('inicio').classList.add('hide');$('rota').classList.add('hide');$('cidades').classList.add('hide');$('btns').classList.remove('hide');acordar();teclasVolante();
  const u=new SpeechSynthesisUtterance(' ');u.lang='pt-BR';speechSynthesis.speak(u);
  if(saudacao())setTimeout(()=>responde(saudacao()+'Eu vou contando o caminho.'),600);}
-function gpsStart(){comeca('gps');if(!E.soCidade&&navigator.onLine&&(AUTO.alc!==+(AJ.alcance||30)||!AUTO.cid.length))preparaCidades().catch(()=>{});
+function gpsStart(){comeca('gps');if(!E.soCidade&&navigator.onLine&&(AUTO.alc!==+(AJ.alcance||30)||!AUTO.cid.length||(AUTO.rota||'pb')!==ROTA_ID))preparaCidades().catch(()=>{});
  if(!navigator.geolocation){$('gps').textContent='sem GPS';return;}
  navigator.geolocation.watchPosition(g=>{if(g.coords.accuracy>80)return;E.prec=g.coords.accuracy;novaPos(g.coords.latitude,g.coords.longitude,g.coords.speed,g.timestamp,g.coords.heading);},
   e=>{$('gps').textContent='GPS bloqueado';$('agora').textContent='Esta página não tem acesso ao GPS. Para a viagem, abra a versão instalada no celular.';},{enableHighAccuracy:true,maximumAge:1000,timeout:15000});}
 $('bviagem').onclick=gpsStart;
 // simulação: estrada + passeio por Brasília
-const pl=CID.pts.find(x=>x.id==='bsb_plano');let SIMR=[...ROTA.slice(0,-1),[pl.la,pl.lo],ROTA.at(-1)],sS=[],sT=0,perc=0,paradaAte=0;
-TOUR.forEach(id=>{const c=CID.pts.find(x=>x.id===id);SIMR.push([c.la,c.lo]);});
+const pl=CID.pts.find(x=>x.id==='bsb_plano');let SIMR=RL?[...ROTA]:[...ROTA.slice(0,-1),[pl.la,pl.lo],ROTA.at(-1)],sS=[],sT=0,perc=0,paradaAte=0;
+if(!RL)TOUR.forEach(id=>{const c=CID.pts.find(x=>x.id===id);SIMR.push([c.la,c.lo]);});
 let iCid=ROTA.length;
 function montaSim(pts,ic){SIMR=pts;sS=[];sT=0;perc=0;iCid=ic;for(let i=1;i<SIMR.length;i++){const d=km(SIMR[i-1][0],SIMR[i-1][1],SIMR[i][0],SIMR[i][1]);sS.push(d);sT+=d;}}
 montaSim(SIMR,iCid);
@@ -528,7 +545,7 @@ $('bsim').onclick=()=>{comeca('sim');$('bparada').classList.remove('hide');let t
 // cidades detalhadas: passear (GPS) ou simular
 $('bAqui').onclick=()=>cidadeAqui();
 const linhaCid=(c,i)=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><div style="flex:1"><b>${c.n}</b><div class="mini">${c.pts.length} lugares</div></div><button class="sol" style="min-height:44px;font-size:15px;width:auto;padding:0 14px" data-p="${i}">Passear</button><button class="pri" style="min-height:44px;font-size:15px;width:auto;padding:0 14px" data-s="${i}">Simular</button></div>`;
-$('listaCid').innerHTML=CIDS.slice(0,2).map(linhaCid).join('')+`<details style="margin-top:6px"><summary class="mini" style="cursor:pointer;font-weight:700">Mais ${CIDS.length-2} cidades da rota Pontal–Brasília, contadas pelo nativo</summary>${CIDS.slice(2).map((c,i)=>linhaCid(c,i+2)).join('')}</details>`;
+$('listaCid').innerHTML='<p class="mini" style="margin:0 0 6px">Na viagem, cada cidade é contada sozinha quando o GPS entra nela. Os botões servem para passear ou testar.</p>'+CIDS.slice(0,2).map(linhaCid).join('')+`<details style="margin-top:6px"><summary class="mini" style="cursor:pointer;font-weight:700">Mais ${CIDS.length-2} cidades da rota Pontal–Brasília, contadas pelo nativo</summary>${CIDS.slice(2).map((c,i)=>linhaCid(c,i+2)).join('')}</details>`;
 $('listaCid').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const c=CIDS[+(b.dataset.p??b.dataset.s)];E.soCidade=c;
  if(b.dataset.p!=null)gpsStart();else{const ids=c===CID?['bsb_plano',...c.tour]:c.tour;montaSim(ids.map(id=>{const x=c.pts.find(y=>y.id===id);return[x.la,x.lo];}),0);$('bsim').onclick();}};
 $('bparada').onclick=()=>{paradaAte=Date.now()+30000;};
@@ -540,30 +557,64 @@ const lsA={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 let AUTO=lsA.get('guia_auto',{alc:0,cid:[]});
 const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const NOMES_FEITOS=new Set([...LUG.map(l=>norm(l.n)),...CIDS.map(c=>norm(c.n))]);
+const jaFeita=c=>[...LUG,...CIDS].some(x=>norm(x.n)===norm(c.n)&&km(x.la,x.lo,c.la,c.lo)<12);
 const raioCid=c=>c.tipo==='city'?5:c.tipo==='town'?2.5:1.2;
 function limpa(t){return (t||'').replace(/\[[^\]]*\]/g,'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').replace(/ ([,.;:])/g,'$1').replace(/n\. ?º/g,'nº').trim();}
 async function wikiHist(titulo){
  const u='https://pt.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&format=json&origin=*&titles='+encodeURIComponent(titulo);
  const j=await (await fetch(u)).json();const pg=Object.values(j.query.pages)[0];if(!pg||!pg.extract)return null;const x=pg.extract;
- if(!/munic[ií]pio|distrito|cidade|povoado|vila/i.test(x.slice(0,400)))return null;
+ if(!/munic[ií]pio|distrito|cidade|povoado|vila|comuna|freguesia|concelho|localidade|aldeia|condado|prov[ií]ncia|departamento|cant[ãa]o|regi[ãa]o|capital/i.test(x.slice(0,400)))return null;
  const m=x.match(/\n==+ ?Hist[óo]ria[^=]*==+\n([\s\S]*?)(\n==[^=]|$)/);let base=m?m[1].replace(/\n==+[^=]+==+\n/g,'\n'):x.split('\n==')[0];
  let fr=frases(limpa(base)).filter(s=>s.length>25&&s.length<320);
  while(fr.length&&/^(Para isto|Para isso|Isso|Isto|Esse|Essa|Este|Esta|Assim|Com isso|Porém|Mas|Também|Dessa forma|Desta forma|Nesse|Neste|Ali|Lá)\b/i.test(fr[0]))fr.shift();
  return fr.slice(0,m?6:3).join(' ')||null;}
-async function wikiCidade(c){for(const t of [c.wiki,c.n+' (São Paulo)',c.n+' (Minas Gerais)',c.n+' (Goiás)',c.n+' (Distrito Federal)',c.n].filter(Boolean)){try{const h=await wikiHist(t);if(h)return h;}catch(x){}}return '';}
-async function preparaCidades(aviso){
- const alc=+(AJ.alcance||30),dg=alc/100,lista=new Map();aviso&&aviso('Procurando as cidades da rota…');
- for(let i=1;i<ROTA.length;i++){const[a,b]=ROTA[i-1],[c,d]=ROTA[i];
-  const bb=`(${Math.min(a,c)-dg},${Math.min(b,d)-dg},${Math.max(a,c)+dg},${Math.max(b,d)+dg})`;
-  const el=await ovp(`[out:json][timeout:60];node${bb}[place~"^(city|town|village)$"][name];out body;`);
-  el.forEach(e=>{const dr=distRota(e.lat,e.lon);if(dr>alc)return;if(e.tags.place==='village'&&dr>Math.min(alc,15)&&!(+(e.tags.population||0)>=2500||e.tags.wikipedia||e.tags.wikidata))return;
-   lista.set(e.id,{id:e.id,n:e.tags.name,la:e.lat,lo:e.lon,tipo:e.tags.place,wiki:(e.tags.wikipedia||'').replace(/^pt:/,''),dr:+dr.toFixed(1)});});
-  aviso&&aviso(`Procurando as cidades da rota… ${Math.round(100*i/(ROTA.length-1))}%`);}
- const cs=[...lista.values()].filter(c=>!NOMES_FEITOS.has(norm(c.n)));let n=0;
+async function wikiPt(wd){try{const j=await (await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&props=sitelinks&sitefilter=ptwiki&format=json&origin=*&ids='+wd)).json();return j.entities[wd].sitelinks.ptwiki.title;}catch(e){return '';}}
+async function wikiCidade(c){if(c.wd&&!c.wiki)c.wiki=await wikiPt(c.wd);if(c.wiki&&/^[a-z]{2,3}:/.test(c.wiki))c.wiki='';for(const t of [c.wiki,c.n+' (São Paulo)',c.n+' (Minas Gerais)',c.n+' (Goiás)',c.n+' (Distrito Federal)',c.n].filter(Boolean)){try{const h=await wikiHist(t);if(h)return h;}catch(x){}}return '';}
+// rota em pedaços de ~40 km (cada pedaço é uma consulta pequena ao mapa)
+function pedacos(pts,kmMax){const ch=[];let cur=[pts[0]],acc=0;for(let i=1;i<pts.length;i++){acc+=km(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]);cur.push(pts[i]);if(acc>=kmMax){ch.push(cur);cur=[pts[i]];acc=0;}}if(cur.length>1||!ch.length)ch.push(cur);return ch;}
+function distPts(la,lo,P){if(P.length<2)return km(la,lo,P[0][0],P[0][1]);let best=1e9;for(let i=1;i<P.length;i++){const[a1,b1]=P[i-1],[a2,b2]=P[i];let f=((la-a1)*(a2-a1)+(lo-b1)*(b2-b1))/(((a2-a1)**2+(b2-b1)**2)||1);f=Math.max(0,Math.min(1,f));best=Math.min(best,km(la,lo,a1+(a2-a1)*f,b1+(b2-b1)*f));}return best;}
+function caixa(ch,m){let s=90,w=180,n=-90,e=-180;ch.forEach(([a,b])=>{s=Math.min(s,a);n=Math.max(n,a);w=Math.min(w,b);e=Math.max(e,b);});const mo=m/Math.max(0.3,Math.cos(((s+n)/2)*R));return[s-m,w-mo,n+m,e+mo].map(x=>+x.toFixed(4));}
+const cx=b=>`(${b.join(',')})`;
+function cruza(p1,p2,p3,p4){const d=(p4[1]-p3[1])*(p2[0]-p1[0])-(p4[0]-p3[0])*(p2[1]-p1[1]);if(!d)return null;
+ const ua=((p4[0]-p3[0])*(p1[1]-p3[1])-(p4[1]-p3[1])*(p1[0]-p3[0]))/d,ub=((p2[0]-p1[0])*(p1[1]-p3[1])-(p2[1]-p1[1])*(p1[0]-p3[0]))/d;
+ return ua>=0&&ua<=1&&ub>=0&&ub<=1?[p1[0]+ua*(p2[0]-p1[0]),p1[1]+ua*(p2[1]-p1[1])]:null;}
+const femN=n=>/^(Serra|Montanha|Pedra|Chapada|Cordilheira|Sierra|Serran[ií]a|Lagoa|Laguna|Represa|Barragem|Cuesta|Cascata|Cachoeira|Mesa)/i.test(n);
+const POIQ=(r,la,lo)=>`nwr(around:${r},${la},${lo})[leisure~"^(park|stadium|sports_centre)$"][name];nwr(around:${r},${la},${lo})[amenity~"^(place_of_worship|townhall|school|hospital|library|marketplace|bus_station)$"][name];nwr(around:${r},${la},${lo})[tourism~"^(museum|attraction|viewpoint)$"][name];nwr(around:${r},${la},${lo})[historic][name];node(around:${r},${la},${lo})[railway~"^(station|halt)$"][name];`;
+async function preparaCidades(aviso,pts,extra){
+ pts=pts||ROTA;const alc=+(AJ.alcance||30),dg=alc/111,lista=new Map(),postos=[],hosp=[],nat=[],xd=[];const ch=pedacos(pts,40);
+ aviso&&aviso('Procurando as cidades da rota…');
+ for(let i=0;i<ch.length;i++){const c=ch[i];
+  let q=`[out:json][timeout:90];(node${cx(caixa(c,dg))}[place~"^(city|town|village)$"][name];`;
+  if(extra)q+=`nwr${cx(caixa(c,0.03))}[amenity=fuel];nwr${cx(caixa(c,0.15))}[amenity=hospital][name];node${cx(caixa(c,0.25))}[natural=peak][name];way${cx(caixa(c,0.25))}[natural=ridge][name];nwr${cx(caixa(c,0.2))}[natural=water][name][wikidata];`;
+  const el=await ovp(q+');out body center;');
+  el.forEach(e=>{const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)return;const dr=distPts(la,lo,c);
+   if(t.place){if(dr>alc)return;if(t.place==='village'&&dr>Math.min(alc,15)&&!(+(t.population||0)>=2500||t.wikipedia||t.wikidata))return;
+    lista.set(e.id,{id:e.id,n:t.name,la,lo,tipo:t.place,wiki:(t.wikipedia||'').replace(/^pt:/,''),wd:t.wikidata||'',dr:+dr.toFixed(1)});}
+   else if(t.amenity==='fuel'){if(dr<=1.5)postos.push([+la.toFixed(5),+lo.toFixed(5),t.brand||'',t.name||'','']);}
+   else if(t.amenity==='hospital'){if(dr<=15)hosp.push([+la.toFixed(5),+lo.toFixed(5),t.name,'h',t.emergency||'',t.phone||t['contact:phone']||'']);}
+   else if(t.natural){if(dr>25)return;const n=t.name,ar=femN(n)?'a ':'o ',ele=t.ele&&t.natural==='peak'?`, com ${Math.round(parseFloat(t.ele))} metros`:'';
+    nat.push([+la.toFixed(4),+lo.toFixed(4),ar+n+ele,t.natural==='peak'?'peak':t.natural==='ridge'?'ridge':'water']);}});
+  if(extra){const b=caixa(c,0.005);try{const w=await ovp(`[out:json][timeout:90];(way[waterway~"^(river|stream)$"][name]${cx(b)};way[railway=rail]${cx(b)};);out geom${cx(b)};`);
+   w.forEach(e=>{const g=(e.geometry||[]).filter(Boolean).map(p=>[p.lat,p.lon]);for(let j=1;j<g.length;j++)for(let k=1;k<c.length;k++){const x=cruza(c[k-1],c[k],g[j-1],g[j]);if(!x)continue;
+    const fer=!!e.tags.railway,n=fer?(e.tags.name||e.tags.operator||''):e.tags.name;if(xd.some(y=>y[3]===n&&km(y[0],y[1],x[0],x[1])<(fer?3:1.5)))continue;
+    xd.push([+x[0].toFixed(5),+x[1].toFixed(5),fer?'f':'a',n,fer?'rail':e.tags.waterway]);}});}catch(x){}}
+  aviso&&aviso(`Procurando as cidades da rota… ${Math.round(100*(i+1)/ch.length)}%`);}
+ const cs=[...lista.values()].filter(c=>!jaFeita(c));let n=0;
  const antigo=new Map((AUTO.cid||[]).map(c=>[c.id,c]));
  for(const c of cs){const v=antigo.get(c.id);if(v&&v.h!==undefined){c.h=v.h;continue;}
   c.h=await wikiCidade(c);n++;aviso&&aviso(`Buscando a história das cidades… ${n} de ${cs.length}`);}
- AUTO={alc,t:Date.now(),cid:cs};lsA.set('guia_auto',AUTO);montaAuto();aviso&&aviso(`Pronto: ${cs.length} cidades guardadas (${cs.filter(c=>c.h).length} com história).`);return cs.length;}
+ // lugares de cada cidade já guardados, para o Guia contar sozinho quando o GPS entrar nela, mesmo sem sinal
+ const falta=cs.filter(c=>!lsA.get('guia_poi_'+c.id,null));
+ for(let i=0;i<falta.length;i+=6){const grupo=falta.slice(i,i+6);
+  try{const el=await ovp(`[out:json][timeout:90];(${grupo.map(c=>POIQ(Math.round(raioCid(c)*1000),c.la,c.lo)).join('')});out body center;`);
+   const por=new Map(grupo.map(c=>[c.id,[]])),vistos=new Map(grupo.map(c=>[c.id,new Set()]));
+   el.forEach(e=>{const nm=e.tags.name,la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(!nm||la==null||/testemunhas|salão do reino|assembleia de deus|universal/i.test(nm))return;
+    let m=null,md=1e9;grupo.forEach(c=>{const d=km(la,lo,c.la,c.lo);if(d<=raioCid(c)+0.2&&d<md){md=d;m=c;}});if(!m||vistos.get(m.id).has(norm(nm)))return;vistos.get(m.id).add(norm(nm));
+    por.get(m.id).push({id:'poi_'+e.id,n:nm,la:+la.toFixed(5),lo:+lo.toFixed(5),k:tipoPoi({...e.tags})});});
+   grupo.forEach(c=>lsA.set('guia_poi_'+c.id,por.get(c.id).slice(0,60)));}catch(x){}
+  aviso&&aviso(`Guardando os lugares de cada cidade… ${Math.min(i+6,falta.length)} de ${falta.length}`);}
+ if(extra)return{alc,cs,postos,hosp,nat,xd};
+ AUTO={alc,t:Date.now(),cid:cs,rota:ROTA_ID};lsA.set('guia_auto',AUTO);montaAuto();aviso&&aviso(`Pronto: ${cs.length} cidades guardadas (${cs.filter(c=>c.h).length} com história), com os lugares de cada uma.`);return cs.length;}
 // pontos de interesse de uma cidade (buscados na primeira vez, depois guardados)
 function tipoPoi(t){if(t.amenity==='place_of_worship')return 'igreja';if(t.amenity==='townhall')return 'prefeitura';if(t.amenity==='school')return 'escola';if(t.amenity==='hospital')return 'hospital';
  if(t.amenity==='library')return 'biblioteca';if(t.amenity==='marketplace')return 'mercado';if(t.amenity==='bus_station')return 'rodoviaria';if(t.tourism==='museum')return 'museu';
@@ -588,7 +639,7 @@ async function carregaPois(c){if(c.pts&&c.pts.length>1)return;const key='guia_po
  c.pts=[c.pts[0],...ps.map(p=>({id:p.id,n:p.n,la:p.la,lo:p.lo,r:0.1,t:textoPoi(p)}))];c.tour=c.pts.map(x=>x.id);}
 // cidades automáticas viram "cidades" do motor
 let AUTOC=[];
-function montaAuto(){AUTOC=(AUTO.cid||[]).filter(c=>!NOMES_FEITOS.has(norm(c.n))).map(c=>({n:c.n,la:c.la,lo:c.lo,r:raioCid(c),auto:true,id:c.id,tipo:c.tipo,dr:c.dr,h:c.h,
+function montaAuto(){AUTOC=(AUTO.cid||[]).filter(c=>!jaFeita(c)).map(c=>({n:c.n,la:c.la,lo:c.lo,r:raioCid(c),auto:true,id:c.id,tipo:c.tipo,dr:c.dr,h:c.h,
  pts:[{id:'a'+c.id+'_hist',n:c.n,la:c.la,lo:c.lo,r:raioCid(c),t:`Chegando em ${c.n}. `+(c.h||'Ainda não tenho a história desta cidade. Se alguém do carro conhecer, conte para o Guia.')}]}));}
 montaAuto();
 // avisar das cidades próximas quando ficam de lado, dentro do alcance
@@ -641,11 +692,15 @@ function ouve(txt){const t=txt.toLowerCase();$('agoraLbl').textContent='Você di
  else if(/conte tudo|^tudo$|completo|aprofund|detalh/.test(t)){AJ.estilo='completo';$('estilo').value='completo';salvaAj();responde('Certo. Vou contar tudo o que tenho.');}
  else if(/sucint|resum|curto|essencial|menos/.test(t)){AJ.estilo='leve';$('estilo').value='leve';salvaAj();fila=fila.filter(x=>!/_[1-9]\d*_/.test(x.id));responde('Certo. Só o essencial.');}
  else if(/normal/.test(t)){AJ.estilo='normal';$('estilo').value='normal';salvaAj();responde('Certo. Modo normal.');}
+ else if(/sil[eê]ncio|quieto|cala/.test(t)&&RL){E.silencio='t'+(Date.now()+20*60000);fila=[];cala();if(falando)fim();responde('Certo. Fico quieto por uns vinte minutos.');}
  else if(/sil[eê]ncio|quieto|cala/.test(t)){const l=LUG.find(l=>!feito.has(l.id));E.silencio=l?l.id:'fim';fila=[];cala();if(falando)fim();responde(l?'Certo. Fico quieto até '+l.n+'.':'Certo.');}
  else if(/pausa|para de falar|espera/.test(t))cmd('pausa');
  else if(/continu|volta a falar|pode falar/.test(t))cmd('continua');
  else if(/repet/.test(t))cmd('repete');
  else if(/pula|pr[oó]ximo|outro assunto/.test(t))cmd('pula');
+ else if(/quanto falta|dist[aâ]ncia|falta muito/.test(t)&&RL){if(!E.pos){responde('Ainda não sei onde estamos.');return;}const q=posRota(E.pos.la,E.pos.lo),f=Math.max(0,Math.round(RLACC.at(-1)-q.s));
+  const c=AUTOC.map(c=>({c,s:posRota(c.la,c.lo).s})).filter(x=>x.s>q.s+2).sort((a,b)=>a.s-b.s)[0];
+  responde((c?`A próxima cidade é ${c.c.n}, a uns ${Math.round(c.s-q.s)} quilômetros. `:'')+`Até ${RL.d.n}, faltam uns ${f} quilômetros pela estrada.`);}
  else if(/quanto falta|dist[aâ]ncia|falta muito/.test(t)){if(!E.pos){responde('Ainda não sei onde estamos.');return;}
   const l=LUG.find(l=>!feito.has(l.id)),dB=Math.round(km(E.pos.la,E.pos.lo,CID.la,CID.lo));
   responde((l?`Faltam uns ${Math.round(km(E.pos.la,E.pos.lo,l.la,l.lo))} quilômetros até ${l.n}. `:'')+`Até Brasília, uns ${dB} quilômetros em linha reta.`);}
@@ -674,6 +729,41 @@ bv.onclick=()=>{if(!window.VozOff)return;bv.textContent='Baixando… pode levar 
  VozOff.carrega().then(()=>{bv.textContent='Voz sem internet: pronta ✓';}).catch(()=>{bv.disabled=false;bv.textContent='Não consegui baixar. Tente de novo no Wi-Fi';});};
 $('qPosto').onclick=()=>responde(perguntaPosto());$('qHosp').onclick=()=>responde(perguntaHospital());$('qEmerg').onclick=()=>responde(perguntaEmergencia());
 $('esquecer').onclick=()=>{ouvido=new Set();ls.set('guia_ouvido',[]);$('esquecer').textContent='Histórico apagado';};
+// ---------- Rota livre: qualquer origem e destino no mundo ----------
+async function geo(q){const j=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=pt&q='+encodeURIComponent(q))).json();
+ return j.map(r=>({n:r.display_name.split(',').slice(0,4).join(',').trim(),curto:r.name||r.display_name.split(',')[0],la:+r.lat,lo:+r.lon}));}
+async function rotaCarro(a,b){const p=`${a.lo},${a.la};${b.lo},${b.la}?overview=full&geometries=geojson`;
+ for(const u of ['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/']){try{const j=await (await fetch(u+p)).json();if(j.routes&&j.routes[0])return j.routes[0];}catch(e){}}
+ throw new Error('não achei um caminho de carro entre os dois lugares');}
+function reamostra(cs,passo){const o=[cs[0]];let acc=0;for(let i=1;i<cs.length;i++){acc+=km(cs[i-1][0],cs[i-1][1],cs[i][0],cs[i][1]);if(acc>=passo){o.push(cs[i]);acc=0;}}if(o.at(-1)!==cs.at(-1))o.push(cs.at(-1));return o.map(([a,b])=>[+a.toFixed(5),+b.toFixed(5)]);}
+const posAtual=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(g=>ok({n:'Minha posição',curto:'onde eu estava',la:g.coords.latitude,lo:g.coords.longitude}),()=>no(new Error('preciso do GPS liberado, ou escreva a origem')),{enableHighAccuracy:true,timeout:15000}):no(new Error('sem GPS')));
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+async function escolhe(inp,sel){const q=$(inp).value.trim();const S=$(sel);if(S._q===q&&S._l)return{v:S._l[+S.value||0],novo:false};
+ const l=await geo(q);if(!l.length)throw new Error(`não achei "${q}" no mapa`);S.innerHTML=l.map((r,i)=>`<option value="${i}">${r.n.replace(/[<>&]/g,'')}</option>`).join('');S._l=l;S._q=q;S.classList.toggle('hide',l.length<2);await espera(1100);return{v:l[0],novo:l.length>1};}
+$('bRota').onclick=async()=>{const st=$('stRota'),bt=$('bRota');if(!navigator.onLine){st.textContent='Precisa de internet, de preferência Wi-Fi.';return;}
+ if(!$('rPara').value.trim()){st.textContent='Escreva para onde vamos.';$('rPara').focus();return;}
+ bt.disabled=true;try{st.textContent='Procurando os lugares no mapa…';
+  let o,dn;if($('rDe').value.trim())o=await escolhe('rDe','sDe');else{st.textContent='Pegando sua posição…';o={v:await posAtual(),novo:false};}
+  dn=await escolhe('rPara','sPara');
+  if(o.novo||dn.novo){st.textContent='Achei mais de um lugar com esse nome. Confira na lista qual é o certo e toque de novo em Traçar.';return;}
+  st.textContent=`Traçando o caminho de ${o.v.curto} até ${dn.v.curto}…`;
+  const r=await rotaCarro(o.v,dn.v),kmT=Math.round(r.distance/1000);
+  const pts=reamostra(r.geometry.coordinates.map(([lo,la])=>[la,lo]),1.5);
+  st.textContent=`${kmT} km pela estrada. Preparando…`;
+  const res=await preparaCidades(t=>{st.textContent=`${kmT} km. ${t}`;},pts,true);
+  if((AUTO.rota||'pb')==='pb'&&AUTO.cid&&AUTO.cid.length)lsA.set('guia_auto_pb',AUTO);
+  const id=Date.now().toString(36);
+  ls.set('guia_rota',{id,o:{n:o.v.curto,la:o.v.la,lo:o.v.lo},d:{n:dn.v.curto,la:dn.v.la,lo:dn.v.lo},km:kmT,h:Math.round(r.duration/360)/10,pts,postos:res.postos,hosp:res.hosp,nat:res.nat,xd:res.xd});
+  if(!localStorage.getItem('guia_rota'))throw new Error('o celular está sem espaço para guardar a rota');
+  lsA.set('guia_auto',{alc:res.alc,t:Date.now(),cid:res.cs,rota:id});
+  st.textContent=`Pronto: ${res.cs.length} cidades, ${res.postos.length} postos, ${res.hosp.length} hospitais, ${res.xd.length} rios e ferrovias. Abrindo a rota…`;setTimeout(()=>location.reload(),1500);
+ }catch(x){st.textContent='Não consegui: '+x.message+'. Tente de novo.';}finally{bt.disabled=false;}};
+$('bRotaPB').onclick=()=>{localStorage.removeItem('guia_rota');const pb=lsA.get('guia_auto_pb',null);if(pb)lsA.set('guia_auto',pb);else localStorage.removeItem('guia_auto');location.reload();};
+const esc=s=>String(s).replace(/[<>&]/g,'');
+if(RL){$('rotaAtual').innerHTML=`<b>${esc(RL.o.n)} → ${esc(RL.d.n)}</b>, ${RL.km} km pela estrada${RL.h?`, umas ${String(RL.h).replace('.',',')} horas`:''}. Guardado no celular: ${AUTOC.length} cidades, ${X.length} rios e ferrovias, ${POSTOS_RT.length} postos e ${HOSP_RT.length} hospitais.`;
+ $('bRotaPB').classList.remove('hide');$('prep').textContent=$('rotaAtual').textContent;
+ $('listaCid').innerHTML=`<p class="mini" style="margin:0 0 6px">As ${AUTOC.length} cidades desta rota são contadas sozinhas quando o GPS entrar nelas, com os lugares de cada uma apontados à direita ou à esquerda.</p><details><summary class="mini" style="cursor:pointer;font-weight:700">Ver as cidades</summary><p class="mini">${AUTOC.map(c=>c.n.replace(/[<>&]/g,'')).join(' · ')}</p></details>`;}
+else $('rotaAtual').innerHTML='<b>Pontal → Brasília</b>, a rota original, com tudo contado pelo nativo.';
 }
 
 // ---------- Perguntas respondidas com dados guardados no aparelho (funciona sem internet) ----------
@@ -682,7 +772,7 @@ const R_=Math.PI/180;
 const kmQ=(a,b,c,d)=>{const x=(c-a)*R_,y=(d-b)*R_,h=Math.sin(x/2)**2+Math.cos(a*R_)*Math.cos(c*R_)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h));};
 const rumoQ=(a,b,c,d)=>{const y=Math.sin((d-b)*R_)*Math.cos(c*R_),x=Math.cos(a*R_)*Math.sin(c*R_)-Math.sin(a*R_)*Math.cos(c*R_)*Math.cos((d-b)*R_);return(Math.atan2(y,x)/R_+360)%360;};
 const difQ=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d;};
-const RT=P.map(p=>[p.la,p.lo]);const SEG=[];let acc=0;
+const RT=window.RL?RL.pts:P.map(p=>[p.la,p.lo]);const SEG=[];let acc=0;
 for(let i=1;i<RT.length;i++){const d=kmQ(RT[i-1][0],RT[i-1][1],RT[i][0],RT[i][1]);SEG.push({i,s0:acc,d,rumo:rumoQ(RT[i-1][0],RT[i-1][1],RT[i][0],RT[i][1])});acc+=d;}
 function proj(la,lo){let best={d:1e9,s:0,rumo:0};for(const g of SEG){const[a1,b1]=RT[g.i-1],[a2,b2]=RT[g.i];let f=((la-a1)*(a2-a1)+(lo-b1)*(b2-b1))/(((a2-a1)**2+(b2-b1)**2)||1);f=Math.max(0,Math.min(1,f));const d=kmQ(la,lo,a1+(a2-a1)*f,b1+(b2-b1)*f);if(d<best.d)best={d,s:g.s0+g.d*f,rumo:g.rumo};}return best;}
 const nomePosto=n=>!n?'um posto':/^posto/i.test(n)?'o '+n:(/^(BR|Shell|Ipiranga|Petrobr|Texaco)/i.test(n)?'um posto '+n:'o posto '+n);
