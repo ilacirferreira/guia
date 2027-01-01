@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101418">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
+<title>Guia de Estrada</title>
+<meta name="claude:search" content="Guia de estrada narrado por voz para viagens de carro. Conta a história das cidades, rios, ferrovias e atrações do trajeto conforme o carro avança, respeitando velocidade e paradas, com modo cidade, comandos de voz e simulação. Tela escura com letras grandes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23101418'/%3E%3Cpath d='M38 88 L47 12 L53 12 L62 88Z' fill='%23f2b33d'/%3E%3Cpath d='M49 20h2v10h-2zM49 40h2v12h-2zM49 62h2v14h-2z' fill='%23101418'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 system-ui,Roboto,sans-serif;background:#101418;color:#eef1f4}
+header{padding:14px 18px 6px;display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+h1{font-size:20px;margin:0;color:#f2b33d;letter-spacing:.5px}
+.sub{font-size:13px;color:#8d98a5}
+.st{font-size:14px;color:#8d98a5;text-align:right}
+main{padding:8px 18px 24px;display:flex;flex-direction:column;gap:14px;max-width:760px;margin:0 auto}
+.card{background:#1a2027;border-radius:18px;padding:16px}
+.lbl{font-size:13px;color:#8d98a5}
+.prox{font-size:28px;font-weight:700;margin:4px 0 0;line-height:1.15}
+.dist{font-size:40px;font-weight:800;color:#f2b33d}
+.agora{font-size:19px;line-height:1.5;color:#dfe5ea;min-height:3em;margin-top:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+button{border:0;border-radius:16px;padding:16px 8px;min-height:60px;font-size:18px;font-weight:700;background:#26303a;color:#eef1f4;cursor:pointer}
+button.main{background:#f2b33d;color:#101418}button.fala{background:#2f6f4f;font-size:20px}button.stop{background:#5a2a2a}
+button:focus-visible{outline:3px solid #f2b33d}
+.opts{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;font-size:15px;color:#cfd6dd;margin-top:8px}
+select{background:#26303a;color:#eef1f4;border:0;border-radius:10px;padding:10px;font-size:16px;width:100%}
+#barra{height:8px;background:#26303a;border-radius:6px;overflow:hidden;margin-top:10px}#barra div{height:100%;width:0;background:#f2b33d}
+details summary{cursor:pointer;font-weight:700;color:#f2b33d}
+details li{margin:6px 0;color:#cfd6dd}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div><h1>GUIA DE ESTRADA</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div><div class="st"><div id="gps">parado</div><div id="som">som: não testado</div></div></header>
+<main>
+ <div class="g2" id="inicio"><button class="main" id="bviagem">VIAGEM</button><button id="bsim">SIMULAÇÃO</button></div>
+ <div id="btns" class="hide" style="display:flex;flex-direction:column;gap:12px">
+  <button class="fala" id="falar">Falar com o guia</button>
+  <div class="g3"><button id="pausa">Pausar</button><button id="rep">Repetir</button><button id="pula">Pular</button></div>
+  <div class="g2"><button id="bparada" class="hide">Simular parada (30 s)</button><button class="stop" id="parar">Parar</button></div>
+ </div>
+ <div class="card"><div class="lbl">Próxima cidade</div><div class="prox" id="prox">—</div><div class="dist" id="dist"></div><div id="barra"><div></div></div></div>
+ <div class="card"><div class="lbl" id="agoraLbl">Narração</div><div class="agora" id="agora">Toque em VIAGEM para usar o GPS do celular, ou em SIMULAÇÃO para ouvir o trajeto com um carro virtual.</div></div>
+ <div class="card"><div class="lbl">Ajustes</div><div class="opts">
+  <span>Voz</span><select id="voz"></select>
+  <span>Quanto contar</span><select id="estilo"><option value="leve">Leve: só o essencial</option><option value="normal">Normal</option><option value="completo">Guia completo</option></select>
+  <span>Repetições</span><select id="novas"><option value="1">Só o que ainda não ouvi</option><option value="0">Contar tudo sempre</option></select>
+  <span>Córregos sem nome</span><select id="semnome"><option value="1">Anunciar</option><option value="0">Pular</option></select>
+  <span>Simulação</span><select id="vel"><option value="20">20× mais rápido</option><option value="60">60×</option><option value="150">150×</option></select>
+ </div><p class="sub" id="prep"></p><button id="esquecer" style="min-height:44px;font-size:15px;padding:10px">Apagar histórico do que já ouvi</button></div>
+ <div class="card"><details><summary>Comandos de voz</summary><ul>
+  <li>"Conte tudo" · "seja sucinto" · "normal"</li><li>"Passageiro novo": conta de novo o que você já ouviu</li><li>"Só novidades"</li>
+  <li>"Pausa" · "continua" · "repete" · "pula"</li><li>"Silêncio": fica quieto até a próxima cidade</li><li>"Quanto falta?"</li>
+  <li>Botões de mídia do volante: tocar/pausar, próxima faixa (pula) e faixa anterior (repete)</li></ul></details></div>
+ <div class="card"><details><summary>Ideias para o futuro</summary><ul>
+  <li><b>Modo a pé:</b> celular no bolso e fone no ouvido, narrando enquanto se caminha pela cidade.</li>
+  <li><b>Levar a pé até um destino:</b> digita ou fala o endereço (a igreja da missa de domingo, o percurso do treino de sábado) e o guia conduz a pé, com as direções e, no caminho, as histórias do que se passa.</li>
+  <li><b>Perguntas livres com internet:</b> "que serra é essa?", "onde almoçar na próxima cidade?"</li>
+  <li><b>Palavra de ativação:</b> dizer "Guia…" sem tocar no celular.</li>
+  <li><b>Perfis por pessoa:</b> histórico separado do que cada um já ouviu.</li>
+  <li><b>Voz neural de estúdio:</b> áudios gravados na véspera com voz profissional.</li>
+  <li><b>Biblioteca de lugares:</b> tudo o que for pesquisado fica guardado para as próximas viagens.</li>
+  <li><b>Modo cidade</b> para outros destinos, além de Brasília.</li></ul></details></div>
+</main>
+<script>
+const P=[
+{n:"Pontal",p:"P",la:-21.022,lo:-48.037,r:4,
+t1:"Bom dia! Eu sou o seu guia de estrada. Vamos de Pontal a Brasília, cerca de setecentos quilômetros: por Cândia, pela Via Anhanguera, pelo Triângulo Mineiro e pelo Planalto Central.",
+t2:"Pontal nasceu de um porto no Rio Pardo, perto do encontro com o Mogi-Guaçu. No fim do século dezenove, barcos da Companhia Paulista levavam mercadorias pelo rio, e o porto ganhou o nome de Pontal.",
+t3:"Em mil novecentos e três foi inaugurada a estação ferroviária, e o povoado cresceu em volta dela. Pontal foi distrito de Sertãozinho e virou município em mil novecentos e trinta e cinco."},
+{n:"Cândia",p:"P",la:-20.898,lo:-47.987,r:4,
+t1:"Cândia, distrito de Pontal.",
+t2:"O distrito foi criado em mil novecentos e cinquenta e três e continua fazendo parte do município de Pontal. Estamos no meio do mar de cana entre os rios Pardo e Mogi-Guaçu."},
+{n:"Via Anhanguera",p:"X",la:-20.8175,lo:-47.912,r:3,
+t1:"Estamos na Via Anhanguera.",
+t2:"O nome vem do apelido do bandeirante Bartolomeu Bueno da Silva. Conta a lenda que, para impressionar os índios, ele pôs fogo em aguardente numa tigela e ameaçou incendiar os rios. Os índios o chamaram de Anhanguera, o diabo velho.",
+t3:"Esta estrada segue, mais ou menos, o antigo Caminho dos Goiases, aberto pelos bandeirantes rumo ao ouro de Goiás. Vamos percorrer boa parte dele hoje."},
+{n:"Orlândia",p:"P",la:-20.720,lo:-47.887,r:5,
+t1:"Orlândia, uma cidade filha da ferrovia.",
+t2:"O coronel Francisco Orlando Diniz Junqueira doou terras à Companhia Mogiana para uma estação, em mil novecentos e um. Em volta dela nasceu a Vila Orlando, depois Orlândia, planejada com avenidas largas.",
+t3:"A Mogiana nasceu em Campinas e subiu levando o café. Por isso esta região se chama Alta Mogiana. Guarde esse nome: ele volta em Araguari."},
+{n:"São Joaquim da Barra",p:"P",la:-20.581,lo:-47.855,r:5,
+t1:"São Joaquim da Barra.",
+t2:"O lugar era pouso de tropeiros, chamado Capão do Meio. O nome veio da antiga fazenda São Joaquim, e o 'da Barra' foi acrescentado em mil novecentos e quarenta e quatro, por causa do córrego da Barra, que separa a cidade de Ipuã."},
+{n:"Ituverava",p:"P",la:-20.339,lo:-47.781,r:5,
+t1:"Ituverava.",
+t2:"Por volta de mil oitocentos e dez começou a ocupação, perto do Rio do Carmo, e logo surgiu a capela de Nossa Senhora do Carmo. A região fazia parte do velho Caminho de Goiás. O nome Ituverava foi dado em mil oitocentos e noventa e nove."},
+{n:"Igarapava e o Rio Grande",p:"P",la:-20.010,lo:-47.760,r:7,
+t1:"Igarapava, à beira do Rio Grande, a divisa entre São Paulo e Minas.",
+t2:"O nome vem do tupi e quer dizer porto das canoas: as canoas ajudavam a balsa a atravessar o Rio Grande. Até mil novecentos e sete a cidade se chamava Santa Rita do Paraíso.",
+t3:"A antiga ponte de ferro, de mil novecentos e treze, foi palco de combates na Revolução de Trinta, entre forças paulistas e mineiras. Aqui perto fica a Usina Hidrelétrica de Igarapava, de duzentos e dez megawatts. A partir de agora estamos no Triângulo Mineiro."},
+{n:"Uberaba",p:"G",la:-19.748,lo:-47.932,r:9,
+t1:"Uberaba, a capital do zebu.",
+t2:"O fundador foi o sargento-mor Antônio Eustáquio da Silva e Oliveira, o Major Eustáquio, que chegou com sua gente por volta de mil oitocentos e dez, perto do antigo Caminho dos Goiases. Em dois de março de mil oitocentos e vinte, Dom João Sexto elevou o arraial a freguesia: é a data do aniversário da cidade. O nome vem do tupi e significa água clara.",
+t3:"Todo ano acontece aqui a Expozebu. E no bairro rural de Peirópolis foram encontrados fósseis de dinossauros, que estão no Museu dos Dinossauros."},
+{n:"Sertão da Farinha Podre",p:"X",la:-19.33,lo:-48.10,r:7,
+t1:"Uma curiosidade sobre o Triângulo Mineiro.",
+t2:"Nos tempos das bandeiras, esta região entre os rios Grande e Paranaíba era chamada de Sertão da Farinha Podre. Ela pertenceu a São Paulo, depois a Goiás, e só passou para Minas Gerais em mil oitocentos e dezesseis."},
+{n:"Uberlândia",p:"G",la:-18.918,lo:-48.277,r:10,
+t1:"Uberlândia, a maior cidade do Triângulo.",
+t2:"Ela se chamava São Pedro de Uberabinha, homenagem ao santo padroeiro e ao rio. Separou-se de Uberaba em trinta e um de agosto de mil oitocentos e oitenta e oito. Em dezenove de outubro de mil novecentos e vinte e nove ganhou o nome de Uberlândia, que quer dizer terra fértil.",
+t3:"Hoje é um grande centro de logística e de comércio atacadista, com uma universidade federal importante, a UFU."},
+{n:"Araguari",p:"M",la:-18.647,lo:-48.187,r:7,
+t1:"Araguari, a cidade dos trilhos.",
+t2:"Antes se chamava Brejo Alegre. Em mil oitocentos e noventa e seis chegaram os trilhos da Mogiana, vindos de São Paulo. Dez anos depois, começou daqui a Estrada de Ferro Goiás. A cidade virou o ponto de encontro de ferrovias de São Paulo, Minas e Goiás.",
+t3:"Ainda guarda o antigo palácio dos ferroviários, hoje museu."},
+{n:"Catalão",p:"M",la:-18.170,lo:-47.942,r:9,
+t1:"Catalão, um dos lugares mais antigos de Goiás.",
+t2:"Por volta de mil setecentos e vinte e dois, a comitiva de Bartolomeu Bueno da Silva, filho do Anhanguera, fez uma roça aqui para abastecer a viagem rumo às minas de ouro. Catalão nasceu como ponto de pouso no caminho do ouro.",
+t3:"Hoje o subsolo conta outra história: a região tem grandes minas de nióbio e de fosfato, matéria-prima de fertilizantes, e Catalão tem fábricas de veículos e de máquinas agrícolas."},
+{n:"Campo Alegre de Goiás",p:"P",la:-17.639,lo:-47.782,r:6,
+t1:"Campo Alegre de Goiás.",
+t2:"Começou como pouso de tropeiros, onde a estrada que vinha do sertão se dividia para Catalão e para Ipameri. Em mil novecentos e quarenta e três trocaram o nome para Rudá, sem base na história local, e em mil novecentos e cinquenta e três a cidade voltou a ser Campo Alegre."},
+{n:"Cristalina",p:"M",la:-16.769,lo:-47.616,r:10,
+t1:"Cristalina, a terra dos cristais.",
+t2:"Os bandeirantes passaram no século dezoito procurando ouro e acharam quartzo espalhado pela serra. O arraial se chamava São Sebastião da Serra dos Cristais, pertencia a Santa Luzia, hoje Luziânia, e virou município em mil novecentos e dezessete. No ano seguinte o nome encurtou para Cristalina.",
+t3:"No fim do século dezenove, franceses compravam os cristais daqui e mandavam para Paris. Hoje a cidade, a quase mil e duzentos metros de altitude, é também gigante da agricultura irrigada: os círculos verdes são pivôs."},
+{n:"Luziânia",p:"M",la:-16.253,lo:-47.950,r:8,
+t1:"Passamos por Luziânia, a antiga Santa Luzia.",
+t2:"Em treze de dezembro de mil setecentos e quarenta e seis, dia de Santa Luzia, o bandeirante paulista Antônio Bueno de Azevedo fundou aqui um arraial do ouro. A mineração foi tão forte que logo o lugar tinha cerca de dez mil habitantes.",
+t3:"No fim do século dezenove, a Missão Cruls, que veio estudar o lugar da futura capital, acampou em Santa Luzia. O nome Luziânia é de mil novecentos e quarenta e três."},
+{n:"Brasília",p:"G",la:-15.80,lo:-47.88,r:9,
+t1:"Bem-vindo a Brasília! Chegamos.",
+t2:"A ideia de uma capital no interior já estava na Constituição de mil oitocentos e noventa e um, e a Missão Cruls demarcou a área no fim daquele século. Quem tirou a ideia do papel foi Juscelino Kubitschek. A cidade foi construída em cerca de quatro anos e inaugurada em vinte e um de abril de mil novecentos e sessenta, com plano de Lúcio Costa e prédios de Oscar Niemeyer.",
+t3:"Em mil novecentos e oitenta e sete, Brasília virou Patrimônio Mundial da UNESCO. Obrigado pela companhia e até a próxima viagem!"}
+];
+const XD=[[-20.967,-48.0274,"a","Rio Pardo","river"],[-20.8174,-47.9119,"f","","rail"],[-21.21629,-47.83563,"a","Ribeirão Preto","stream"],[-21.09577,-48.06732,"a","Córrego Vendinha","stream"],[-21.01369,-48.17124,"a","Rio Mojiguaçu","river"],[-21.14872,-47.99791,"a","","stream"],[-21.16214,-47.95145,"a","Córrego do Sul","stream"],[-21.06617,-47.81488,"a","Rio Pardo","river"],[-21.00812,-47.84663,"a","","stream"],[-20.88703,-47.89631,"f","","rail"],[-20.7305,-47.8939,"a","Ribeirão do Agudo","stream"],[-21.10824,-47.78355,"f","","rail"],[-20.51731,-47.83743,"a","Rio Sapucaí","river"],[-20.36765,-47.81502,"f","","rail"],[-20.3565,-47.81601,"a","","stream"],[-19.7277,-47.98135,"a","Rio Uberaba","river"],[-19.79561,-47.91012,"f","","rail"],[-20.33787,-47.8064,"f","","rail"],[-20.27974,-47.79746,"a","Rio do Carmo","river"],[-20.25624,-47.79983,"a","Rio Bandeira","river"],[-20.23192,-47.79092,"a","Rio Ponte Nova","river"],[-20.10513,-47.79031,"a","Córrego Paraíso","stream"],[-20.06739,-47.78883,"a","Rio Tabocas","river"],[-19.98564,-47.78817,"a","Rio Grande","river"],[-19.54314,-48.0365,"a","Ribeirão Água Limpa","stream"],[-19.69045,-47.99076,"a","","stream"],[-19.61811,-48.01846,"a","Córrego Caçú","stream"],[-19.60862,-48.02192,"a","","stream"],[-19.43447,-48.06664,"a","Rio Pirapetinga","stream"],[-19.41868,-48.07102,"a","Ribeirão Tijuco","stream"],[-18.87601,-48.25974,"f","","rail"],[-19.20188,-48.1513,"a","","stream"],[-19.11901,-48.17597,"a","Córrego do Meio","stream"],[-18.98729,-48.21201,"a","Rio Uberabinha","river"],[-18.83727,-48.25049,"f","Ferrovia Centro-Atlântica","rail"],[-18.77202,-48.24338,"a","Rio Araguari","river"],[-18.67668,-48.17822,"f","Ferrovia Centro-Atlântica","rail"],[-18.61956,-48.09689,"a","Rio Jordão","river"],[-18.4055,-48.07849,"a","Córrego Marimbondo","stream"],[-18.42454,-48.0666,"a","Rio Paranaíba","river"],[-18.16238,-47.90892,"f","","rail"],[-17.40984,-47.7861,"a","Ribeirão Imburuçu","stream"],[-17.2951,-47.7571,"a","","stream"],[-17.29513,-47.75689,"a","Ribeirão Ponte Alta","stream"],[-16.58961,-47.77899,"a","Ribeirão Furnas","river"],[-16.53713,-47.79865,"a","Rio São Bartolomeu","river"],[-16.10282,-47.97587,"f","Ferrovia Centro-Atlântica","rail"],[-21.16448,-47.75625,"f","","rail"],[-20.32571,-47.80381,"f","","rail"],[-21.1615,-47.96771,"a","Ribeirão do Sertãozinho","stream"],[-20.99245,-48.23399,"a","Córrego Santa Maria","stream"],[-20.99726,-48.21638,"a","Córrego da Estiva","stream"],[-16.10461,-47.96369,"a","Ribeirão Saia Velha","stream"],[-16.76838,-47.59261,"a","Córrego Almocafé","stream"],[-16.78073,-47.5839,"a","","stream"],[-19.15683,-48.16462,"a","","stream"],[-21.16701,-47.90961,"a","Córrego do Tamboril","stream"],[-21.09182,-48.07228,"a","Córrego da Fazenda Santa Elisa","stream"],[-19.26562,-48.12851,"a","","stream"],[-19.21643,-48.14685,"a","","stream"],[-19.87133,-47.85939,"a","","stream"],[-19.16981,-48.16065,"a","","stream"],[-19.23017,-48.14281,"a","","stream"],[-19.63399,-48.01223,"a","","stream"],[-19.64435,-48.00832,"a","","stream"],[-19.67849,-47.9954,"a","","stream"],[-19.67435,-47.99682,"a","","stream"],[-19.65521,-48.00417,"a","","stream"],[-19.66002,-48.00232,"a","","stream"],[-19.97597,-47.81241,"a","","stream"],[-18.85015,-48.25343,"a","","stream"],[-18.11849,-47.89573,"a","","stream"],[-18.70809,-48.19295,"a","","stream"]];
+
+const EXTRA={
+ "Ribeirão Preto":"Este é o córrego Ribeirão Preto, que deu nome à cidade.",
+ "Rio Pardo":"É o mesmo rio onde nasceu o porto de Pontal.",
+ "Rio Grande":"Saímos de São Paulo e entramos em Minas Gerais.",
+ "Rio Uberaba":"É o rio que dá nome à cidade.",
+ "Rio Uberabinha":"Foi ele que deu o antigo nome de Uberlândia: São Pedro de Uberabinha.",
+ "Rio Araguari":"É o rio que dá nome à cidade de Araguari.",
+ "Rio Paranaíba":"É a divisa entre Minas Gerais e Goiás, o outro lado do Triângulo Mineiro. Mais para o oeste, o Paranaíba se junta ao Rio Grande, e os dois formam o Rio Paraná. Bem-vindo a Goiás.",
+ "Rio São Bartolomeu":"Foi às margens deste rio que chegou o bandeirante Antônio Bueno de Azevedo, antes de fundar Santa Luzia, hoje Luziânia.",
+ "Ribeirão Saia Velha":"No século dezoito, trabalhadores escravizados cavaram à mão um canal que levava água deste ribeirão até as minas de ouro de Santa Luzia."
+};
+// ---------- Aprofundamento (camada 3 extra, só no modo completo) ----------
+const XTRA={
+"Uberaba":[
+ "Uberaba é também a terra de Chico Xavier. O médium mais conhecido do país viveu aqui de mil novecentos e cinquenta e nove até morrer, em dois mil e dois, e a casa onde morou virou memorial.",
+ "A Expozebu acontece no Parque Fernando Costa desde mil novecentos e quarenta e um. É ali que fica a sede da Associação Brasileira dos Criadores de Zebu.",
+ "Em dois mil e vinte e quatro, a UNESCO reconheceu Uberaba como Geoparque Mundial, por causa dos fósseis. Alguns dos achados mais importantes apareceram na Serra da Galga, durante as obras de duplicação desta mesma BR-050.",
+ "O maior dinossauro já descoberto no Brasil foi achado aqui e batizado de Uberabatitan ribeiroi, em homenagem à cidade."
+],
+"Araguari":[
+ "A estação da Estrada de Ferro Goiás, de mil novecentos e vinte e oito, ganhou o apelido de Palácio dos Ferroviários. É um prédio de quatro andares, tombado pelo patrimônio de Minas, e hoje abriga a prefeitura e um museu ferroviário. É difícil achar outra prefeitura no país funcionando dentro de uma estação de trem."
+],
+"Cristalina":[
+ "O cartão-postal da cidade é a Pedra Chapéu do Sol, a uns sete quilômetros do centro: um bloco de quartzito de cerca de trezentas e quarenta toneladas, equilibrado sobre uma base de menos de meio metro. Em dois mil e doze foi eleita uma das sete maravilhas de Goiás.",
+ "Em dois mil e vinte e cinco, os cristais de quartzo de Cristalina ganharam indicação geográfica de procedência, um selo de origem, como os vinhos de regiões famosas."
+],
+"Catalão":[
+ "Por muito tempo se discutiu se Catalão é o lugar mais antigo de Goiás. Os catalanos defendem que sim, porque a roça dos bandeirantes, de mil setecentos e vinte e dois, é anterior às primeiras vilas do ouro."
+],
+"Luziânia":[
+ "As primeiras cavalhadas de Goiás aconteceram aqui, em Santa Luzia, em mil setecentos e cinquenta e um. A festa do Divino continua até hoje."
+],
+"Ribeirão Preto":[]
+};
+// ---------- Desvios: atrações fora da estrada ----------
+// s: ponto na estrada onde o aviso faz sentido (perto da saída); la/lo: a atração
+const DES=[
+{id:"peiropolis",n:"Museu dos Dinossauros, em Peirópolis",sla:-19.80,slo:-47.925,la:-19.725,lo:-47.755,
+ aviso:"Chegando a Uberaba, fica o acesso para Peirópolis, a uns vinte e cinco quilômetros do centro, pela BR-262, no sentido de Araxá.",
+ t:"Lá está o Museu dos Dinossauros, instalado na antiga estação de trem do povoado. São quase quatro mil fósseis originais, réplicas em tamanho natural e um laboratório onde dá para ver os pesquisadores trabalhando. O museu nasceu do trabalho do paleontólogo Llewellyn Ivor Price, que escavou a região por décadas e descreveu, em mil novecentos e quarenta e seis, o primeiro ovo de dinossauro fóssil do Brasil. Hoje o museu pertence à Universidade Federal do Triângulo Mineiro."},
+{id:"ferroviarios",n:"Palácio dos Ferroviários, em Araguari",sla:-18.70,slo:-48.19,la:-18.648,lo:-48.188,
+ aviso:"Na entrada de Araguari dá para ir ao centro da cidade, na praça Gaioso Neves.",
+ t:"Lá fica o Palácio dos Ferroviários, a antiga estação da Estrada de Ferro Goiás, com museu ferroviário e o pátio dos trilhos transformado em parque."},
+{id:"chapeu",n:"Pedra Chapéu do Sol, em Cristalina",sla:-16.80,slo:-47.62,la:null,lo:null,
+ aviso:"Em Cristalina, a uns sete quilômetros do centro, fica o Parque das Pedras.",
+ t:"É lá que está a Pedra Chapéu do Sol, o bloco de trezentas e quarenta toneladas equilibrado há milhões de anos, cercado de inscrições rupestres. Na cidade, o Mercado do Cristal reúne as lojas de pedras brutas e lapidadas."},
+{id:"catetinho",n:"Catetinho",sla:-15.985,slo:-47.985,la:-15.9545,lo:-47.9905,
+ aviso:"Logo à frente, na própria BR-040, fica o Museu do Catetinho.",
+ t:"O Catetinho foi a primeira residência de Juscelino na nova capital. Oscar Niemeyer desenhou, e a casa de madeira ficou pronta em apenas dez dias, em novembro de mil novecentos e cinquenta e seis. Por isso o apelido: Palácio de Tábuas. O nome é uma brincadeira com o Palácio do Catete, no Rio, então sede do governo. Em mil novecentos e cinquenta e nove, Tom Jobim e Vinicius de Moraes passaram dez dias hospedados lá."}
+];
+// ---------- Modo cidade: Brasília ----------
+const CID={n:"Brasília",la:-15.80,lo:-47.88,r:18,pts:[
+{id:"bsb_plano",n:"O plano de Brasília",la:-15.87,lo:-47.965,r:2,t:"Antes de entrar, uma chave para se orientar. O plano de Lúcio Costa cruza dois eixos: o Eixo Monumental, com os palácios e ministérios, e o Eixo Rodoviário, que forma as asas Sul e Norte. É por isso que a cidade parece um avião, ou uma cruz, como o próprio Lúcio Costa descreveu. Nas asas ficam as superquadras, blocos de prédios sobre pilotis, cercados de verde. Os endereços seguem essa lógica: Sul ou Norte, número da quadra, bloco e apartamento."},
+{id:"bsb_parque",n:"Parque da Cidade",la:-15.8008,lo:-47.91,r:0.8,t:"Este é o Parque da Cidade, oficialmente Parque Dona Sarah Kubitschek, um dos maiores parques urbanos do país."},
+{id:"bsb_torre",n:"Torre de TV",la:-15.7905,lo:-47.8926,r:0.6,t:"Esta é a Torre de TV, projetada por Lúcio Costa. Tem mirante com vista do Eixo Monumental inteiro e, aos fins de semana, a tradicional feira de artesanato ao pé da torre."},
+{id:"bsb_jk",n:"Memorial JK",la:-15.7838,lo:-47.9132,r:0.6,t:"Aqui está o Memorial JK, projeto de Niemeyer inaugurado em mil novecentos e oitenta e um. Guarda o túmulo de Juscelino Kubitschek e objetos da vida dele. No alto, a estátua de JK acena para a cidade que ele mandou construir."},
+{id:"bsb_catedral",n:"Catedral",la:-15.7983,lo:-47.8756,r:0.5,t:"A Catedral de Brasília, de Niemeyer: dezesseis colunas de concreto curvas, que se abrem para o céu como mãos. Foi inaugurada em mil novecentos e setenta. Na entrada, as estátuas dos quatro evangelistas são de Alfredo Ceschiatti."},
+{id:"bsb_itamaraty",n:"Palácio do Itamaraty",la:-15.8009,lo:-47.8682,r:0.45,t:"O Palácio do Itamaraty, sede do Ministério das Relações Exteriores. É chamado de Palácio dos Arcos e parece flutuar sobre o espelho d'água, onde está a escultura Meteoro, de Bruno Giorgi."},
+{id:"bsb_congresso",n:"Congresso Nacional",la:-15.7997,lo:-47.8645,r:0.5,t:"O Congresso Nacional. As duas torres formam um H. A cúpula virada para cima é a Câmara dos Deputados, aberta, como símbolo da casa do povo. A cúpula virada para baixo é o Senado."},
+{id:"bsb_tres",n:"Praça dos Três Poderes",la:-15.8003,lo:-47.8616,r:0.45,t:"A Praça dos Três Poderes reúne o Congresso, o Palácio do Planalto e o Supremo Tribunal Federal. Ali estão a escultura Os Candangos, de Bruno Giorgi, homenagem aos trabalhadores que construíram a cidade, e o Panteão da Pátria."},
+{id:"bsb_alvorada",n:"Palácio da Alvorada",la:-15.793,lo:-47.8238,r:0.6,t:"O Palácio da Alvorada, residência oficial do presidente, à beira do Lago Paranoá. Foi o primeiro palácio de Brasília, inaugurado em mil novecentos e cinquenta e oito. As colunas dele viraram símbolo da cidade e aparecem até no brasão do Distrito Federal."},
+{id:"bsb_ponte",n:"Ponte JK",la:-15.8227,lo:-47.8296,r:0.6,t:"A Ponte JK, inaugurada em dois mil e dois, com três arcos que cruzam o tabuleiro sobre o Lago Paranoá."},
+{id:"bsb_dombosco",n:"Santuário Dom Bosco",la:-15.8067,lo:-47.8965,r:0.45,t:"O Santuário Dom Bosco. Em mil oitocentos e oitenta e três, o padre italiano João Bosco sonhou com uma terra prometida entre os paralelos quinze e vinte, onde nasceria uma grande civilização. Brasília o adotou como padroeiro. Por dentro, os vitrais em tons de azul fazem a igreja parecer um céu."},
+{id:"bsb_igrejinha",n:"Igrejinha",la:-15.8118,lo:-47.8937,r:0.4,t:"A Igrejinha Nossa Senhora de Fátima, na 307 Sul, de mil novecentos e cinquenta e oito. Foi um dos primeiros templos da cidade, tem forma de chapéu de freira e azulejos de Athos Bulcão."}
+]};
+// trajeto do passeio simulado por Brasília
+const TOUR=["bsb_parque","bsb_torre","bsb_jk","bsb_catedral","bsb_itamaraty","bsb_congresso","bsb_tres","bsb_alvorada","bsb_ponte","bsb_dombosco","bsb_igrejinha"];
+
+{
+const $=id=>document.getElementById(id);
+const R=Math.PI/180;
+function km(a,b,c,d){const x=(c-a)*R,y=(d-b)*R,h=Math.sin(x/2)**2+Math.cos(a*R)*Math.cos(c*R)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h));}
+function rumo(a,b,c,d){const y=Math.sin((d-b)*R)*Math.cos(c*R),x=Math.cos(a*R)*Math.sin(c*R)-Math.sin(a*R)*Math.cos(c*R)*Math.cos((d-b)*R);return (Math.atan2(y,x)/R+360)%360;}
+function difAng(a,b){const d=Math.abs(a-b)%360;return d>180?360-d:d;}
+function frases(t){return t.match(/[^.!?]+[.!?]+/g)?.map(x=>x.trim()).filter(Boolean)||[t];}
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+// ---------- Ajustes ----------
+const AJ=ls.get('guia_aj',{estilo:'normal',novas:'1',semnome:'1',vel:'60',voz:''});
+function salvaAj(){ls.set('guia_aj',AJ);}
+['estilo','novas','semnome','vel'].forEach(k=>{$(k).value=AJ[k];$(k).onchange=()=>{AJ[k]=$(k).value;salvaAj();if(k==='semnome')montaX();};});
+let ouvido=new Set(ls.get('guia_ouvido',[]));
+function marcaOuvido(id){ouvido.add(id);ls.set('guia_ouvido',[...ouvido]);}
+let repetirTudo=false; // passageiro novo
+
+// ---------- Conteúdo ----------
+const LUG=P.map((p,i)=>({id:'c'+i,n:p.n,p:p.p,la:p.la,lo:p.lo,r:p.r,cam:[[1,p.t1],[2,p.t2],[p.p==='G'?2:3,p.t3],...((XTRA[p.n]||[]).map(t=>[3,t]))].filter(c=>c[1])}));
+function camadasDe(l){const e=AJ.estilo;return l.cam.filter(([nv])=>e==='leve'?nv===1||l.p==='X':e==='normal'?nv<=2:true);}
+let X=[];
+function artigo(n){return /^(Córrego|Ribeirão|Rio|Riacho)/i.test(n)?'o ':'';}
+function montaX(){X=XD.map(([la,lo,k,n,tp],j)=>{
+ if(k==='f')return{id:'x'+j,la,lo,n:n||'Ferrovia',t:n?('Cruzando a linha de trem da '+n+'.'):'Cruzando uma linha de trem.'};
+ if(!n&&AJ.semnome!=='1')return null;
+ const t=n?('Ponte sobre '+artigo(n)+n+'. '+(EXTRA[n]||'')):(tp==='river'?'Ponte sobre um rio sem nome no mapa.':'Passando por um córrego sem nome no mapa.');
+ return{id:'x'+j,la,lo,n:n||'Córrego',t:t.trim()};}).filter(Boolean);
+ const a=X.filter(x=>!x.t.startsWith('Cruzando')).length;$('prep').textContent=`No trajeto: ${LUG.length} cidades e pontos de história, ${a} rios e córregos, ${X.length-a} ferrovias, ${DES.length} atrações fora da estrada e ${CID.pts.length} locais em Brasília.`;}
+montaX();
+// rota (para saber se está fora dela)
+const ROTA=LUG.map(l=>[l.la,l.lo]);
+function distRota(la,lo){let best=1e9;for(let i=1;i<ROTA.length;i++){const[a1,b1]=ROTA[i-1],[a2,b2]=ROTA[i];let f=((la-a1)*(a2-a1)+(lo-b1)*(b2-b1))/(((a2-a1)**2+(b2-b1)**2)||1);f=Math.max(0,Math.min(1,f));best=Math.min(best,km(la,lo,a1+(a2-a1)*f,b1+(b2-b1)*f));}return best;}
+
+// ---------- Estado ----------
+const E={modo:null,pos:null,vel:0,rumo:null,parado:false,t_lento:0,fora:false,cidade:false,silencio:null};
+let fila=[],falando=null,ultimo=null,pausado=false,semVoz=false,guarda=null,ativos=new Set(),feito=new Set();
+let voz=null;
+function nota(v){let n=0;if(/natural|online|neural/i.test(v.name))n+=10;if(/google/i.test(v.name))n+=5;if(/pt[-_]BR/i.test(v.lang))n+=3;return n;}
+function vozes(){const v=speechSynthesis.getVoices().filter(x=>/^pt/i.test(x.lang)).sort((a,b)=>nota(b)-nota(a));
+ $('voz').innerHTML=v.length?v.map(x=>`<option>${x.name.replace(/[<>&]/g,'')}</option>`).join(''):'<option>padrão do aparelho</option>';
+ voz=v.find(x=>x.name===AJ.voz)||v[0]||null;if(voz)$('voz').value=voz.name.replace(/[<>&]/g,'');}
+speechSynthesis.onvoiceschanged=vozes;vozes();
+$('voz').onchange=()=>{voz=speechSynthesis.getVoices().find(x=>x.name.replace(/[<>&]/g,'')===$('voz').value)||voz;AJ.voz=voz?voz.name:'';salvaAj();fala('Olá! Esta é a minha voz.');};
+function fala(t,cb){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(voz)u.voice=voz;u.onend=u.onerror=()=>cb&&cb();speechSynthesis.speak(u);}
+
+// ---------- Fila de frases ----------
+// item: {id, grupo, titulo, t, valido():bool}
+function poe(itens,frente){if(frente)fila.unshift(...itens);else fila.push(...itens);tocaFila();}
+function fim(){clearTimeout(guarda);falando=null;setTimeout(tocaFila,350);}
+function tocaFila(){
+ if(falando||pausado||E.parado)return;
+ while(fila.length&&fila[0].valido&&!fila[0].valido()){const x=fila.shift();if(x.fecho&&!feito.has('fecho'+x.grupo)){feito.add('fecho'+x.grupo);}}
+ if(!fila.length){mostraProx();return;}
+ const it=fila.shift();falando=it;ultimo=it;marcaOuvido(it.id);
+ $('agoraLbl').textContent=it.titulo;$('agora').textContent=it.t;
+ const est=Math.max(2500,it.t.length*75);
+ if(semVoz){guarda=setTimeout(fim,Math.min(est,E.modo==='sim'?4000:est));return;}
+ const u=new SpeechSynthesisUtterance(it.t);u.lang='pt-BR';if(voz)u.voice=voz;u.rate=1;
+ let ok=false;u.onstart=()=>{ok=true;$('som').textContent='som ligado';};u.onend=u.onerror=()=>{if(falando===it)fim();};
+ try{speechSynthesis.speak(u);}catch(e){}
+ setTimeout(()=>{if(falando===it&&!ok&&!speechSynthesis.speaking){semVoz=true;$('som').textContent='sem som: só texto';speechSynthesis.cancel();guarda=setTimeout(fim,Math.min(est,4000));}},2500);
+ guarda=setTimeout(()=>{if(falando===it){speechSynthesis.cancel();fim();}},est*2+4000);}
+function frasesNovas(grupo,titulo,textos,valido){
+ const out=[];textos.forEach(([nv,t],ci)=>frases(t).forEach((f,fi)=>{const id=grupo+'_'+ci+'_'+fi;if(AJ.novas==='1'&&!repetirTudo&&ouvido.has(id)&&nv>1)return;out.push({id,grupo,titulo,t:f,valido});}));return out;}
+
+// ---------- Motor: decide o que contar ----------
+function frente(la,lo){if(E.rumo==null||E.vel<3)return true;return difAng(E.rumo,rumo(E.pos.la,E.pos.lo,la,lo))<100;}
+function motor(){
+ const p=E.pos;if(!p)return;const sim=E.modo==='sim';
+ const dCid=km(p.la,p.lo,CID.la,CID.lo);E.cidade=dCid<CID.r;
+ E.fora=!E.cidade&&distRota(p.la,p.lo)>(sim?99:4);
+ // cidades e pontos da estrada
+ LUG.forEach(l=>{if(feito.has(l.id))return;const d=km(p.la,p.lo,l.la,l.lo);
+  const chegando=d<=l.r||(!sim&&frente(l.la,l.lo)&&d-l.r<=E.vel*0.06);// até ~1 min antes
+  if(!chegando)return;feito.add(l.id);if(E.silencio&&E.silencio!==l.id)return;E.silencio=null;
+  const valido=()=>{if(!E.pos)return true;const dd=km(E.pos.la,E.pos.lo,l.la,l.lo);return dd<=l.r*1.6||frente(l.la,l.lo);};
+  const it=frasesNovas(l.id,l.n,camadasDe(l),valido);
+  if(!it.length)it.push({id:l.id+'_ja',grupo:l.id,titulo:l.n,t:'Passando por '+l.n+'. Você já ouviu a história daqui.',valido});
+  poe(it);});
+ // travessias
+ X.forEach(x=>{if(feito.has(x.id))return;const d=km(p.la,p.lo,x.la,x.lo);if(d>(sim?2.5:0.35))return;if(!sim&&!frente(x.la,x.lo)&&d>0.08)return;
+  feito.add(x.id);if(E.silencio)return;poe([{id:x.id,grupo:x.id,titulo:x.n,t:x.t,valido:()=>!E.pos||km(E.pos.la,E.pos.lo,x.la,x.lo)<(sim?3:1.2)}],true);});
+ // desvios: aviso entre 3 e 15 km antes da saída
+ DES.forEach(s=>{if(feito.has(s.id))return;const d=km(p.la,p.lo,s.sla,s.slo);if(d>15||(!sim&&!frente(s.sla,s.slo)))return;
+  feito.add(s.id);if(E.silencio)return;const kmTxt=Math.max(1,Math.round(d));
+  const pre=d>3?`Daqui a uns ${kmTxt} quilômetros: `:'';
+  poe(frasesNovas(s.id,s.n,[[1,pre+s.aviso],[2,s.t]],()=>!E.pos||frente(s.sla,s.slo)||km(E.pos.la,E.pos.lo,s.sla,s.slo)<3));});
+ // modo passeio: fora da rota, perto de uma atração
+ if(E.fora)DES.forEach(s=>{if(s.la==null||feito.has(s.id+'_lá'))return;if(km(p.la,p.lo,s.la,s.lo)<1.5){feito.add(s.id+'_lá');poe([{id:s.id+'_lá',grupo:s.id,titulo:s.n,t:'Chegando: '+s.n+'. Boa visita!',valido:()=>true}],true);}});
+ // modo cidade
+ if(E.cidade)CID.pts.forEach(c=>{if(feito.has(c.id))return;if(km(p.la,p.lo,c.la,c.lo)>(sim?1.0:c.r))return;feito.add(c.id);
+  poe(frasesNovas(c.id,c.n,[[1,c.t]],()=>!E.pos||km(E.pos.la,E.pos.lo,c.la,c.lo)<c.r*2.5));});
+ estado();}
+function estado(){const v=Math.round(E.vel*3.6);
+ $('gps').textContent=(E.modo==='sim'?'simulação · ':'')+(E.parado?'parado':v+' km/h')+(E.cidade?' · modo cidade':E.fora?' · passeio fora da rota':'');mostraProx();}
+function mostraProx(){if(!E.pos)return;const l=LUG.find(l=>!feito.has(l.id));
+ if(!l){$('prox').textContent=E.cidade?'Brasília · modo cidade':'Roteiro concluído';$('dist').textContent='';return;}
+ const d=km(E.pos.la,E.pos.lo,l.la,l.lo);$('prox').textContent=l.n;$('dist').textContent=Math.round(d)+' km';}
+
+// ---------- Posição (GPS ou simulação) ----------
+function novaPos(la,lo,velMs,ts){
+ const ant=E.pos;E.pos={la,lo};
+ if(velMs==null&&ant&&ant.ts){const dt=(ts-ant.ts)/1000;velMs=dt>0?km(ant.la,ant.lo,la,lo)*1000/dt:0;}
+ E.pos.ts=ts;E.vel=velMs||0;
+ if(ant&&km(ant.la,ant.lo,la,lo)>0.02)E.rumo=rumo(ant.la,ant.lo,la,lo);
+ // parada: abaixo de 4 km/h por 20 s
+ if(E.vel<1.1){E.t_lento=E.t_lento||ts;if(!E.parado&&ts-E.t_lento>20000){E.parado=true;$('agoraLbl').textContent='Parado';}}
+ else{E.t_lento=0;if(E.parado){E.parado=false;tocaFila();}}
+ motor();}
+
+// ---------- Início ----------
+let audioMudo=null;
+function teclasVolante(){ // mantém uma faixa muda tocando para receber os botões de mídia do volante
+ try{const sr=8000,n=sr;const b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  audioMudo=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));audioMudo.loop=true;audioMudo.volume=0.01;audioMudo.play().catch(()=>{});
+  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Guia de Estrada',artist:'Pontal → Brasília'});
+   const h={play:()=>cmd('continua'),pause:()=>cmd('pausa'),nexttrack:()=>cmd('pula'),previoustrack:()=>cmd('repete')};
+   for(const[k,f]of Object.entries(h)){try{navigator.mediaSession.setActionHandler(k,f);}catch(e){}}}}catch(e){}}
+async function acordar(){try{await navigator.wakeLock.request('screen');}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&E.modo)acordar();});
+function comeca(m){E.modo=m;$('inicio').classList.add('hide');$('btns').classList.remove('hide');acordar();teclasVolante();
+ const u=new SpeechSynthesisUtterance(' ');u.lang='pt-BR';speechSynthesis.speak(u);}
+$('bviagem').onclick=()=>{comeca('gps');
+ if(!navigator.geolocation){$('gps').textContent='sem GPS';return;}
+ navigator.geolocation.watchPosition(g=>{if(g.coords.accuracy>80)return;novaPos(g.coords.latitude,g.coords.longitude,g.coords.speed,g.timestamp);},
+  e=>{$('gps').textContent='GPS bloqueado';$('agora').textContent='Esta página não tem acesso ao GPS. Para a viagem, abra a versão instalada no celular.';},{enableHighAccuracy:true,maximumAge:3000});};
+// simulação: estrada + passeio por Brasília
+const pl=CID.pts.find(x=>x.id==='bsb_plano');let SIMR=[...ROTA.slice(0,-1),[pl.la,pl.lo],ROTA.at(-1)],sS=[],sT=0,perc=0,paradaAte=0;
+TOUR.forEach(id=>{const c=CID.pts.find(x=>x.id===id);SIMR.push([c.la,c.lo]);});
+const iCid=ROTA.length;
+for(let i=1;i<SIMR.length;i++){const d=km(SIMR[i-1][0],SIMR[i-1][1],SIMR[i][0],SIMR[i][1]);sS.push(d);sT+=d;}
+function posEm(s){let a=s;for(let i=0;i<sS.length;i++){if(a<=sS[i]){const f=a/sS[i];return{la:SIMR[i][0]+(SIMR[i+1][0]-SIMR[i][0])*f,lo:SIMR[i][1]+(SIMR[i+1][1]-SIMR[i][1])*f,i};}a-=sS[i];}return{la:SIMR.at(-1)[0],lo:SIMR.at(-1)[1],i:sS.length};}
+$('bsim').onclick=()=>{comeca('sim');$('bparada').classList.remove('hide');let t0=performance.now();
+ setInterval(()=>{const agora=performance.now(),dt=(agora-t0)/3600000;t0=agora;const ts=Date.now();
+  if(ts<paradaAte){novaPos(E.pos.la,E.pos.lo,0,ts);return;}
+  if(falando||fila.length||pausado||perc>=sT){if(E.pos)estado();return;}
+  const q=posEm(perc),kmh=q.i>=iCid?40:100;perc=Math.min(sT,perc+kmh*(+AJ.vel)*dt);const r=posEm(perc);
+  novaPos(r.la,r.lo,kmh/3.6,ts);$('barra').firstElementChild.style.width=(100*perc/sT)+'%';},250);};
+$('bparada').onclick=()=>{paradaAte=Date.now()+30000;};
+
+// ---------- Comandos (botões, volante e voz) ----------
+function cmd(c){
+ if(c==='pausa'){pausado=true;speechSynthesis.pause();$('pausa').textContent='Continuar';}
+ else if(c==='continua'){pausado=false;speechSynthesis.resume();$('pausa').textContent='Pausar';if(!falando)tocaFila();}
+ else if(c==='pula'){const g=falando?.grupo;fila=fila.filter(x=>x.grupo!==g);speechSynthesis.cancel();if(falando)fim();}
+ else if(c==='repete'){if(!ultimo)return;fila.unshift(ultimo);if(falando){speechSynthesis.cancel();fim();}else tocaFila();}
+}
+$('pausa').onclick=()=>cmd(pausado?'continua':'pausa');$('rep').onclick=()=>cmd('repete');$('pula').onclick=()=>cmd('pula');
+$('parar').onclick=()=>location.reload();
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function responde(t){poe([{id:'r'+Date.now(),grupo:'resp',titulo:'Guia',t,valido:()=>true}],true);}
+function ouve(txt){const t=txt.toLowerCase();$('agoraLbl').textContent='Você disse';$('agora').textContent='"'+txt+'"';
+ if(/passageiro novo|desde o come|de novo tudo|repet.* tudo/.test(t)){repetirTudo=true;responde('Certo. Vou contar tudo, mesmo o que você já ouviu.');}
+ else if(/s[oó] (as )?novidades|coisas novas/.test(t)){repetirTudo=false;AJ.novas='1';$('novas').value='1';salvaAj();responde('Certo. Só novidades.');}
+ else if(/conte tudo|completo|aprofund|detalh/.test(t)){AJ.estilo='completo';$('estilo').value='completo';salvaAj();responde('Certo. Vou contar tudo o que tenho.');}
+ else if(/sucint|resum|curto|essencial|menos/.test(t)){AJ.estilo='leve';$('estilo').value='leve';salvaAj();fila=fila.filter(x=>!/_[1-9]\d*_/.test(x.id));responde('Certo. Só o essencial.');}
+ else if(/normal/.test(t)){AJ.estilo='normal';$('estilo').value='normal';salvaAj();responde('Certo. Modo normal.');}
+ else if(/sil[eê]ncio|quieto|cala/.test(t)){const l=LUG.find(l=>!feito.has(l.id));E.silencio=l?l.id:'fim';fila=[];speechSynthesis.cancel();if(falando)fim();responde(l?'Certo. Fico quieto até '+l.n+'.':'Certo.');}
+ else if(/pausa|para de falar|espera/.test(t))cmd('pausa');
+ else if(/continu|volta a falar|pode falar/.test(t))cmd('continua');
+ else if(/repet/.test(t))cmd('repete');
+ else if(/pula|pr[oó]ximo|outro assunto/.test(t))cmd('pula');
+ else if(/quanto falta|dist[aâ]ncia|falta muito/.test(t)){if(!E.pos){responde('Ainda não sei onde estamos.');return;}
+  const l=LUG.find(l=>!feito.has(l.id)),dB=Math.round(km(E.pos.la,E.pos.lo,CID.la,CID.lo));
+  responde((l?`Faltam uns ${Math.round(km(E.pos.la,E.pos.lo,l.la,l.lo))} quilômetros até ${l.n}. `:'')+`Até Brasília, uns ${dB} quilômetros em linha reta.`);}
+ else responde('Ainda não sei responder isso. Posso contar tudo, ser sucinto, pausar, repetir, pular, ficar em silêncio ou dizer quanto falta.');}
+$('falar').onclick=()=>{if(!SR){$('agora').textContent='Este navegador não reconhece voz. No celular, use o Chrome.';return;}
+ const r=new SR();r.lang='pt-BR';r.interimResults=false;r.maxAlternatives=1;const era=pausado;if(!era)cmd('pausa');
+ $('falar').textContent='Ouvindo…';r.onresult=e=>ouve(e.results[0][0].transcript);
+ r.onerror=e=>{$('agora').textContent=e.error==='not-allowed'?'O microfone não está liberado nesta página.':'Não entendi. Tente de novo.';};
+ r.onend=()=>{$('falar').textContent='Falar com o guia';if(!era)cmd('continua');};try{r.start();}catch(e){}};
+$('esquecer').onclick=()=>{ouvido=new Set();ls.set('guia_ouvido',[]);$('esquecer').textContent='Histórico apagado';};
+}
+
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
