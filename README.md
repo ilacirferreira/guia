@@ -2,4 +2,4 @@
 
 Guia de viagem narrado por voz, pelo GPS do celular.
 
-Abrir: https://ilacirferreira.github.io/guia-estrada/
+Abrir: https://ilacirferreira.github.io/guia/
