@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 16</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 17</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -567,11 +567,14 @@ function tipoPoi(t){if(t.amenity==='place_of_worship')return 'igreja';if(t.ameni
  if(t.railway==='station'||t.railway==='halt')return 'estacao';if(t.leisure==='stadium')return 'estadio';if(t.leisure==='sports_centre')return 'ginasio';if(t.leisure==='park')return /bosque/i.test(t.name)?'bosque':'praca';
  if(t.tourism)return 'atracao';if(t.historic)return 'historico';return 'lugar';}
 function quemNome(n){const m=n.match(/(?:Prof(?:essora?|\.)?|Dr\.?|Doutor(?:a)?|Padre|Cel(?:\.|onel)?|Prefeito|Vereador|Dom)\s+(.+)$/i)||n.match(/^(?:Praça|Largo|Bosque|Parque|Escola(?: Estadual| Municipal)?(?: de Ensino Fundamental| EMEF| EE)?|Ginásio(?: de Esportes)?|Estádio(?: Municipal)?|Biblioteca(?: Municipal)?|Centro Poliesportivo)\s+(?:d[aoe]s?\s+)?(.+)$/i);return m?m[1].trim():'';}
-function textoPoi(p){const n=p.n,q=quemNome(n),hom=q&&!/^(da|do|de)\b/i.test(q)&&/^[A-ZÁÉÍÓÚÂÊÔÃÕ]/.test(q)&&!/Matriz|Centro|Saúde|Fepasa|Cidade|Bandeira|Independência|República/.test(q)?` O nome homenageia ${q}.`:'';
- const T={praca:`Esta é a ${n}, uma das praças da cidade.`,bosque:`Este é o ${n}, um pedaço de sombra e verde na cidade.`,igreja:`Esta é a ${n}.`,prefeitura:`Aqui fica a ${/prefeitura/i.test(n)?n:'Prefeitura, '+n}.`,escola:`Esta é a ${n}.`,
- hospital:`Este é o ${n}. Se alguém precisar de atendimento, é aqui.`,biblioteca:`Esta é a ${n}.`,mercado:`Este é o ${n}, bom lugar para conhecer os sabores da região.`,rodoviaria:`Aqui fica o ${n}.`,
- museu:`Aqui fica o ${n}. Vale a visita para conhecer a história da cidade.`,estacao:`Aqui fica a estação ${n}. Muitas cidades do interior nasceram em volta dos trilhos.`,estadio:`Este é o ${n}, o estádio da cidade.`,ginasio:`Este é o ${n}, a casa dos jogos de quadra da cidade.`,
- atracao:`Aqui fica ${n}.`,historico:`Aqui fica ${n}, um lugar marcado como histórico.`,lugar:`Aqui fica ${n}.`};
+function cargo(n){return /Professora|Profa\.?\s/.test(n)?'a professora ':/Professor|Prof\.?\s/.test(n)?'o professor ':/Doutora|Dra\.?\s/.test(n)?'a doutora ':/Doutor|Dr\.?\s/.test(n)?'o doutor ':/Padre/.test(n)?'o padre ':/Coronel|Cel\.?\s/.test(n)?'o coronel ':/Prefeito/.test(n)?'o prefeito ':/Vereador/.test(n)?'o vereador ':'';}
+function fem(n){return /^(Santa|Casa|Praça|Igreja|Paróquia|Capela|Catedral|Escola|EMEF|EE |E\.E|ETEC|Fatec|Faculdade|Universidade|Biblioteca|Associação|Prefeitura|Câmara|Estação|Unidade|UBS|Policlínica|Clínica|Maternidade|Rodoviária|Feira|Fonte|Cachoeira|Concha|Arena|Quadra|Academia|Sociedade|Fundação|Secretaria|Delegacia|Basílica|Congregação|Comunidade)/i.test(n);}
+function textoPoi(p){const n=p.n,q=quemNome(n),f=fem(n),a=f?'a':'o',Este=f?'Esta':'Este';
+ const hom=q&&/\s/.test(q)&&!/^(da|do|de)\b/i.test(q)&&/^[A-ZÁÉÍÓÚÂÊÔÃÕ]/.test(q)&&!/Matriz|Centro|Saúde|Fepasa|Cidade|Bandeira|Independência|República|Municipal|Estadual|Central/.test(q)?` O nome homenageia ${cargo(n)}${q}.`:'';
+ const T={praca:`${Este} é ${a} ${n}, uma das praças da cidade.`,bosque:`${Este} é ${a} ${n}, um pedaço de sombra e verde na cidade.`,igreja:`${Este} é ${a} ${n}.`,prefeitura:`Aqui fica ${/prefeitura/i.test(n)?a+' '+n:'a Prefeitura, '+n}.`,escola:`${Este} é ${a} ${n}.`,
+ hospital:`${Este} é ${a} ${n}. Se alguém precisar de atendimento, é aqui.`,biblioteca:`${Este} é ${a} ${n}.`,mercado:`${Este} é ${a} ${n}, bom lugar para conhecer os sabores da região.`,rodoviaria:`Aqui fica ${a} ${n}.`,
+ museu:`Aqui fica ${a} ${n}. Vale a visita para conhecer a história da cidade.`,estacao:`Aqui fica ${/^esta[çc]/i.test(n)?a+' '+n:'a estação '+n}. Muitas cidades do interior nasceram em volta dos trilhos.`,estadio:`${Este} é ${a} ${n}, o estádio da cidade.`,ginasio:`${Este} é ${a} ${n}, lugar de esporte da cidade.`,
+ atracao:`Aqui fica ${a} ${n}.`,historico:`Aqui fica ${a} ${n}, um lugar marcado como histórico.`,lugar:`Aqui fica ${a} ${n}.`};
  return (T[p.k]||T.lugar)+hom;}
 async function carregaPois(c){if(c.pts&&c.pts.length>1)return;const key='guia_poi_'+c.id;let ps=lsA.get(key,null);
  if(!ps){if(!navigator.onLine)return;const r=Math.round(raioCid(c)*1000);
