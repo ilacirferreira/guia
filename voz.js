@@ -1,6 +1,6 @@
 // Voz sem internet: reconhecedor Vosk rodando dentro do celular
 (function(){
-const GRAM=["onde tem posto","posto","gasolina","etanol","diesel","abastecer","hospital","medico","pronto socorro","socorro","telefone","telefones","bombeiros","policia","samu","serra","morro","direita","esquerda","passageiro novo","conte tudo","seja sucinto","resumo","essencial","modo normal","normal","novidades","fica quieto","quieto","pausa","espera","continua","pode falar","repete","repita","pula","outro assunto","quanto falta","chuva","vai chover","tempo","falta muito","[unk]"];
+const GRAM=["onde tem posto","posto","gasolina","etanol","diesel","abastecer","hospital","medico","pronto socorro","socorro","telefone","telefones","bombeiros","policia","samu","serra","morro","direita","esquerda","passageiro novo","conte tudo","seja sucinto","resumo","essencial","modo normal","normal","novidades","fica quieto","quieto","pausa","espera","continua","pode falar","repete","repita","pula","outro assunto","quanto falta","chuva","cachoeira","restaurante","comida","o que tem perto","vai chover","tempo","falta muito","[unk]"];
 let modelo=null,carregando=null;
 function script(){return new Promise((ok,er)=>{if(window.Vosk)return ok();const s=document.createElement('script');s.src='vosk.js';s.onload=ok;s.onerror=()=>er(new Error('Não consegui carregar o reconhecedor.'));document.head.appendChild(s);});}
 function carrega(){if(modelo)return Promise.resolve(modelo);if(carregando)return carregando;
