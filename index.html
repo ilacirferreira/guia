@@ -98,13 +98,14 @@ select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(-
   <span>Repetições</span><select id="novas"><option value="1">Só o que ainda não ouvi</option><option value="0">Contar tudo sempre</option></select>
   <span>Córregos sem nome</span><select id="semnome"><option value="1">Anunciar</option><option value="0">Pular</option></select>
   <span>Simulação</span><select id="vel"><option value="20">20× mais rápido</option><option value="60">60×</option><option value="150">150×</option></select>
- </div><p class="mini" id="prep"></p><button id="esquecer" style="min-height:44px;font-size:15px">Apagar o histórico do que já ouvi</button></details>
+   <span>Voz sem internet</span><select id="vozoff"><option value="auto">Quando não houver sinal</option><option value="sempre">Sempre</option><option value="nunca">Não usar</option></select>
+ </div><p class="mini" id="prep"></p><button id="baixarVoz" style="min-height:44px;font-size:15px;margin-bottom:8px">Baixar a voz sem internet (32 MB, use o Wi-Fi)</button><button id="esquecer" style="min-height:44px;font-size:15px">Apagar o histórico do que já ouvi</button></details>
  <details class="card"><summary>Comandos de voz</summary><ul>
   <li>"Onde tem posto?" · "hospital mais perto" · "telefones de emergência"</li>
   <li>"Que serra é essa à direita?" · "quanto falta?"</li>
   <li>"Conte tudo" · "seja sucinto" · "normal"</li><li>"Passageiro novo": conta de novo o que você já ouviu · "só novidades"</li>
   <li>"Pausa" · "continua" · "repete" · "pula" · "silêncio" (até a próxima cidade)</li>
-  <li>Botões do volante: tocar/pausar, próxima faixa (pula), faixa anterior (repete)</li></ul></details>
+  <li>Sem internet, o guia entende estas frases curtas. Com internet, entende frases livres.</li><li>Botões do volante: tocar/pausar, próxima faixa (pula), faixa anterior (repete)</li></ul></details>
  <details class="card"><summary>Ideias para o futuro</summary><ul>
   <li><b>Modo a pé:</b> celular no bolso e fone no ouvido, narrando enquanto se caminha.</li>
   <li><b>Levar a pé até um endereço:</b> a igreja da missa de domingo, o percurso do treino de sábado, com as direções e as histórias do caminho.</li>
@@ -113,6 +114,7 @@ select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(-
   <li><b>Perfis por pessoa</b>, <b>voz neural de estúdio</b> e <b>biblioteca de lugares</b> que cresce a cada viagem.</li>
   <li><b>Restaurantes e pousadas</b> do caminho, e o <b>modo cidade</b> para outros destinos.</li></ul></details>
 </main>
+<script src="voz.js"></script>
 <script>
 const P=[
 {n:"Pontal",p:"P",la:-21.022,lo:-48.037,r:4,
@@ -418,12 +420,12 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function responde(t){poe([{id:'r'+Date.now(),grupo:'resp',titulo:'Guia',t,valido:()=>true}],true);}
 function ouve(txt){const t=txt.toLowerCase();$('agoraLbl').textContent='Você disse';$('agora').textContent='"'+txt+'"';
  if(/posto|gasolina|combust|abastec|etanol|diesel/.test(t))responde(perguntaPosto());
- else if(/hospital|pronto.socorro|upa|m[eé]dico|sa[uú]de/.test(t))responde(perguntaHospital());
- else if(/emerg|socorro|telefone|bombeir|pol[ií]cia|samu|defesa civil|acidente/.test(t))responde(perguntaEmergencia());
+ else if(/hospital|pronto.socorro|upa|m[eé]dico|medico|sa[uú]de/.test(t))responde(perguntaHospital());
+ else if(/emerg|socorro|telefone|bombeir|pol[ií]cia|policia|samu|defesa civil|acidente/.test(t))responde(perguntaEmergencia());
  else if(/serra|morro|montanha|chapada|pico/.test(t))responde(perguntaSerra(/direita/.test(t)?'direita':/esquerda/.test(t)?'esquerda':null));
- else if(/passageiro novo|desde o come|de novo tudo|repet.* tudo/.test(t)){repetirTudo=true;responde('Certo. Vou contar tudo, mesmo o que você já ouviu.');}
+ else if(/passageiro|^novo$|desde o come|de novo tudo|repet.* tudo/.test(t)){repetirTudo=true;responde('Certo. Vou contar tudo, mesmo o que você já ouviu.');}
  else if(/s[oó] (as )?novidades|coisas novas/.test(t)){repetirTudo=false;AJ.novas='1';$('novas').value='1';salvaAj();responde('Certo. Só novidades.');}
- else if(/conte tudo|completo|aprofund|detalh/.test(t)){AJ.estilo='completo';$('estilo').value='completo';salvaAj();responde('Certo. Vou contar tudo o que tenho.');}
+ else if(/conte tudo|^tudo$|completo|aprofund|detalh/.test(t)){AJ.estilo='completo';$('estilo').value='completo';salvaAj();responde('Certo. Vou contar tudo o que tenho.');}
  else if(/sucint|resum|curto|essencial|menos/.test(t)){AJ.estilo='leve';$('estilo').value='leve';salvaAj();fila=fila.filter(x=>!/_[1-9]\d*_/.test(x.id));responde('Certo. Só o essencial.');}
  else if(/normal/.test(t)){AJ.estilo='normal';$('estilo').value='normal';salvaAj();responde('Certo. Modo normal.');}
  else if(/sil[eê]ncio|quieto|cala/.test(t)){const l=LUG.find(l=>!feito.has(l.id));E.silencio=l?l.id:'fim';fila=[];speechSynthesis.cancel();if(falando)fim();responde(l?'Certo. Fico quieto até '+l.n+'.':'Certo.');}
@@ -435,11 +437,21 @@ function ouve(txt){const t=txt.toLowerCase();$('agoraLbl').textContent='Você di
   const l=LUG.find(l=>!feito.has(l.id)),dB=Math.round(km(E.pos.la,E.pos.lo,CID.la,CID.lo));
   responde((l?`Faltam uns ${Math.round(km(E.pos.la,E.pos.lo,l.la,l.lo))} quilômetros até ${l.n}. `:'')+`Até Brasília, uns ${dB} quilômetros em linha reta.`);}
  else responde('Ainda não sei responder isso. Posso dizer onde tem posto, hospital, os telefones de emergência e quanto falta, e também contar tudo, ser sucinto, pausar, repetir, pular ou ficar em silêncio.');}
-$('falar').onclick=()=>{if(!SR){$('agora').textContent='Este navegador não reconhece voz. No celular, use o Chrome.';return;}
- const r=new SR();r.lang='pt-BR';r.interimResults=false;r.maxAlternatives=1;const era=pausado;if(!era)cmd('pausa');
+function ouveChrome(era){const r=new SR();r.lang='pt-BR';r.interimResults=false;r.maxAlternatives=1;let foiOff=false;
  $('falar').textContent='Ouvindo…';r.onresult=e=>ouve(e.results[0][0].transcript);
- r.onerror=e=>{$('agora').textContent=e.error==='not-allowed'?'O microfone não está liberado nesta página.':'Não entendi. Tente de novo.';};
- r.onend=()=>{$('falar').textContent='Falar com o guia';if(!era)cmd('continua');};try{r.start();}catch(e){}};
+ r.onerror=e=>{if(e.error==='network'&&window.VozOff&&AJ.vozoff!=='nunca'){foiOff=true;ouveOff(era);return;}$('agora').textContent=e.error==='not-allowed'?'O microfone não está liberado nesta página.':'Não entendi. Tente de novo.';};
+ r.onend=()=>{if(foiOff)return;$('falar').textContent='Falar com o guia';if(!era)cmd('continua');};try{r.start();}catch(e){}}
+function ouveOff(era){$('falar').textContent=VozOff.baixada()?'Preparando…':'Baixando a voz…';
+ VozOff.ouvir(t=>{$('falar').textContent='Falar com o guia';if(t)ouve(t);else{$('agoraLbl').textContent='Voz sem internet';$('agora').textContent='Não entendi. Tente de novo, falando perto do celular.';}if(!era)cmd('continua');},
+  ()=>{$('falar').textContent='Ouvindo (sem internet)…';})
+ .catch(e=>{$('falar').textContent='Falar com o guia';$('agora').textContent=/Permission|NotAllowed/i.test(e.name+e.message)?'O microfone não está liberado nesta página.':'A voz sem internet ainda não foi baixada. Com Wi-Fi, toque em Ajustes, Baixar a voz sem internet.';if(!era)cmd('continua');});}
+$('falar').onclick=()=>{const era=pausado;if(!era)cmd('pausa');
+ const off=window.VozOff&&AJ.vozoff!=='nunca'&&(AJ.vozoff==='sempre'||!navigator.onLine||!SR);
+ if(off)ouveOff(era);else if(SR)ouveChrome(era);else{$('agora').textContent='Este navegador não reconhece voz. No celular, use o Chrome.';if(!era)cmd('continua');}};
+$('vozoff').value=AJ.vozoff||'auto';$('vozoff').onchange=()=>{AJ.vozoff=$('vozoff').value;salvaAj();};
+const bv=$('baixarVoz');if(window.VozOff&&VozOff.baixada())bv.textContent='Voz sem internet: pronta ✓';
+bv.onclick=()=>{if(!window.VozOff)return;bv.textContent='Baixando… pode levar alguns minutos, deixe a tela aberta';bv.disabled=true;
+ VozOff.carrega().then(()=>{bv.textContent='Voz sem internet: pronta ✓';}).catch(()=>{bv.disabled=false;bv.textContent='Não consegui baixar. Tente de novo no Wi-Fi';});};
 $('qPosto').onclick=()=>responde(perguntaPosto());$('qHosp').onclick=()=>responde(perguntaHospital());$('qEmerg').onclick=()=>responde(perguntaEmergencia());
 $('esquecer').onclick=()=>{ouvido=new Set();ls.set('guia_ouvido',[]);$('esquecer').textContent='Histórico apagado';};
 }
