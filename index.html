@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 14</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 15</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -538,7 +538,7 @@ let AUTO=lsA.get('guia_auto',{alc:0,cid:[]});
 const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const NOMES_FEITOS=new Set([...LUG.map(l=>norm(l.n)),...CIDS.map(c=>norm(c.n))]);
 const raioCid=c=>c.tipo==='city'?5:c.tipo==='town'?2.5:1.2;
-function limpa(t){return (t||'').replace(/\[[^\]]*\]/g,'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').replace(/ ([,.;:])/g,'$1').trim();}
+function limpa(t){return (t||'').replace(/\[[^\]]*\]/g,'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').replace(/ ([,.;:])/g,'$1').replace(/n\. ?º/g,'nº').trim();}
 async function wikiHist(titulo){
  const u='https://pt.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&format=json&origin=*&titles='+encodeURIComponent(titulo);
  const j=await (await fetch(u)).json();const pg=Object.values(j.query.pages)[0];if(!pg||!pg.extract)return null;const x=pg.extract;
@@ -553,7 +553,7 @@ async function preparaCidades(aviso){
  for(let i=1;i<ROTA.length;i++){const[a,b]=ROTA[i-1],[c,d]=ROTA[i];
   const bb=`(${Math.min(a,c)-dg},${Math.min(b,d)-dg},${Math.max(a,c)+dg},${Math.max(b,d)+dg})`;
   const el=await ovp(`[out:json][timeout:60];node${bb}[place~"^(city|town|village)$"][name];out body;`);
-  el.forEach(e=>{const dr=distRota(e.lat,e.lon);if(dr>alc)return;if(e.tags.place==='village'&&dr>Math.min(alc,15))return;
+  el.forEach(e=>{const dr=distRota(e.lat,e.lon);if(dr>alc)return;if(e.tags.place==='village'&&dr>Math.min(alc,15)&&!(+(e.tags.population||0)>=2500||e.tags.wikipedia||e.tags.wikidata))return;
    lista.set(e.id,{id:e.id,n:e.tags.name,la:e.lat,lo:e.lon,tipo:e.tags.place,wiki:(e.tags.wikipedia||'').replace(/^pt:/,''),dr:+dr.toFixed(1)});});
   aviso&&aviso(`Procurando as cidades da rota… ${Math.round(100*i/(ROTA.length-1))}%`);}
  const cs=[...lista.values()].filter(c=>!NOMES_FEITOS.has(norm(c.n)));let n=0;
