@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 28</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 29</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -110,7 +110,7 @@ select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(-
   <span>Córregos sem nome</span><select id="semnome"><option value="1">Anunciar</option><option value="0">Pular</option></select>
   <span>Simulação</span><select id="vel"><option value="20">20× mais rápido</option><option value="60">60×</option><option value="150">150×</option></select>
    <span>Cidades perto da rota</span><select id="alcance"><option value="30">Até 30 km da estrada</option><option value="50">Até 50 km</option><option value="100">Até 100 km</option><option value="0">Não avisar</option></select>
-  <span>Descobertas do caminho</span><select id="desc"><option value="tudo">Cachoeiras, comida da roça e história</option><option value="natureza">Só natureza</option><option value="comida">Só comida</option><option value="nao">Não avisar</option></select>
+  <span>Descobertas do caminho</span><select id="desc"><option value="tudo">Avisar tudo</option><option value="natureza">Só natureza</option><option value="comida">Só comida</option><option value="nao">Não avisar</option></select>
   <span>Avisar chuva à frente</span><select id="chuva"><option value="forte">Só chuva forte e temporal</option><option value="qualquer">Qualquer chuva</option><option value="nao">Não avisar</option></select>
   <span>Voz sem internet</span><select id="vozoff"><option value="auto">Quando não houver sinal</option><option value="sempre">Sempre</option><option value="nunca">Não usar</option></select>
  </div><p class="mini" id="prep"></p><button id="bPrepCid" style="min-height:44px;font-size:15px;margin-bottom:4px">Preparar as cidades da rota (use o Wi-Fi)</button><p class="mini" id="stCid"></p><button id="baixarVoz" style="min-height:44px;font-size:15px;margin-bottom:8px">Baixar a voz sem internet (32 MB, use o Wi-Fi)</button><button id="esquecer" style="min-height:44px;font-size:15px">Apagar o histórico do que já ouvi</button></details>
