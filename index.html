@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 27</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 28</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -97,6 +97,7 @@ details.card summary{cursor:pointer;font-weight:800;color:var(--pri2);list-style
 details.card summary::after{content:" ▾";color:var(--mute)}
 details li{margin:6px 0}
 .opts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;margin-top:12px;font-size:15px}
+@media (max-width:640px){.opts{grid-template-columns:1fr;gap:4px}.opts>span{font-weight:600;margin-top:12px}.opts>input,.opts>select{width:100%;box-sizing:border-box}}
 select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--linha);border-radius:10px;padding:10px;font-size:16px;width:100%}
 .mini{font-size:13px;color:var(--mute)}
 </style>
