@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 </style>
 <header class="topo">
  <div class="in"><div><h1>Guia</h1><div class="sub">Pontal → Cândia → Anhanguera → Brasília</div></div>
- <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 29</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
+ <div class="st"><span class="mini" id="versao" style="opacity:.85">versão 30</span><br><b id="gps">parado</b><br><span id="som">som: não testado</span></div></div>
  <svg viewBox="0 0 800 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <circle cx="610" cy="40" r="22" fill="#f5b82e"/><circle cx="610" cy="40" r="34" fill="#f5b82e" opacity=".18"/>
   <path d="M0 78 C110 56 210 66 320 60 C440 52 560 70 800 50 L800 130 L0 130Z" fill="#1b7077"/>
@@ -357,9 +357,12 @@ const DES=[
 {id:"chapeu",n:"Pedra Chapéu do Sol, em Cristalina",sla:-16.80,slo:-47.62,la:null,lo:null,
  aviso:"Em Cristalina, a uns sete quilômetros do centro, fica o Parque das Pedras.",
  t:"É lá que está a Pedra Chapéu do Sol, o bloco de trezentas e quarenta toneladas equilibrado há milhões de anos, cercado de inscrições rupestres. Na cidade, o Mercado do Cristal reúne as lojas de pedras brutas e lapidadas."},
-{id:"catetinho",n:"Catetinho",sla:-15.975,slo:-47.987,la:-15.9476,lo:-47.9885,
- aviso:"Logo à frente, na própria BR-040, fica o Museu do Catetinho.",
- t:"O Catetinho foi a primeira residência de Juscelino na nova capital. Oscar Niemeyer desenhou, e a casa de madeira ficou pronta em apenas dez dias, em novembro de mil novecentos e cinquenta e seis. Por isso o apelido: Palácio de Tábuas. O nome é uma brincadeira com o Palácio do Catete, no Rio, então sede do governo. Em mil novecentos e cinquenta e nove, Tom Jobim e Vinicius de Moraes passaram dez dias hospedados lá."}
+{id:"catetinho",n:"Catetinho",la:-15.94753,lo:-47.98847,fases:{
+ antes:"Daqui a pouco, LADO, vamos passar pelo Catetinho, a primeira casa de Juscelino Kubitschek na nova capital. Uma casa de madeira que nasceu numa mesa de bar.",
+ passando:"AQUI, no meio das árvores, está o Catetinho, o Palácio de Tábuas. A ideia nasceu no Rio, numa conversa entre amigos de Juscelino no Juca's Bar, do Hotel Ambassador. Oscar Niemeyer fez o croqui, o seu primeiro projeto para Brasília, e os amigos pegaram um empréstimo para pagar a obra. A construção começou em vinte e dois de outubro de mil novecentos e cinquenta e seis e ficou pronta em dez dias. Em dez de novembro, JK chegou, assinou ali o primeiro despacho na nova capital, e à noite os amigos fizeram uma seresta para ele.",
+ depois:["O nome foi ideia do violonista Dilermando Reis, brincando com o Palácio do Catete, a sede do governo no Rio. Em volta da casa funcionavam um rádio, um telégrafo e uma pista de pouso de terra. Era dali que Juscelino despachava quando vinha acompanhar as obras, e era ali que recebia as visitas: o presidente de Portugal, Craveiro Lopes, foi um dos hóspedes.",
+  "Agora, uma história de música. A convite de Juscelino, Tom Jobim e Vinicius de Moraes passaram uma temporada no Catetinho para compor a Sinfonia da Alvorada, a obra que celebraria a nova capital. Numa noite, caminhando pela mata, ouviram barulho de água e perguntaram ao vigia o que era. Ele respondeu que ali tinha uma mina de água de beber. Daquela resposta nasceu Água de Beber, uma das canções da bossa nova que correram o mundo.",
+  "E um último detalhe: a pedido do próprio Juscelino, o Catetinho foi o primeiro patrimônio do Distrito Federal tombado pelo Iphan, em dez de novembro de mil novecentos e cinquenta e nove, antes mesmo de Brasília ser inaugurada. Hoje é o Museu do Catetinho, aberto à visitação."]}}
 ];
 // ---------- Modo cidade: Brasília ----------
 const CID={n:"Brasília",la:-15.80,lo:-47.88,r:20,pts:[
@@ -570,6 +573,17 @@ function momentos(p){if(typeof MOMJP==='undefined'||!noJapao(p)||E.modo!=='gps')
   momFeitos.add(m.id);ls.set('guia_mom',[...momFeitos]);poe([{id:m.id,grupo:m.id,titulo:'Roteiro de hoje',t:bomDia(h>=12?m.t.replace(/^Bom dia!/,'Boa tarde!'):m.t),valido:()=>true}],true);});}
 function roteiroHoje(){if(typeof MOMJP==='undefined')return null;const {dia}=horaJP();const m=MOMJP.filter(m=>m.d===dia);if(!m.length)return null;
  return m.map(x=>x.t.replace(/^Bom dia! /,'')).join(' ');}
+// ---------- beira da estrada: contar em três tempos (chegando, passando e depois de passar) ----------
+const FASE={};
+function ladoPal(la,lo){const a=relAng(la,lo);return a==null?'':Math.abs(a)<25?'logo à frente':a>0?'à direita':'à esquerda';}
+function beira(s,p,sim){const d=km(p.la,p.lo,s.la,s.lo),prev=s._d??1e9,st=FASE[s.id]||0;s._d=d;const vindo=d<prev;const f=s.fases;
+ if(st>=3||E.silencio)return;const lado=ladoPal(s.la,s.lo);
+ const val=lim=>()=>!E.pos||km(E.pos.la,E.pos.lo,s.la,s.lo)<lim;
+ if(st===0&&vindo&&d<=(sim?12:Math.max(1.2,E.vel*0.07))&&d>0.6){FASE[s.id]=1;
+  poe([{id:s.id+'_a',grupo:s.id,titulo:s.n,t:f.antes.replace(', LADO,',lado?', '+lado+',':'').replace('LADO',lado),valido:val(4),nv:1}]);return;}
+ if(st<2&&(d<=0.6||(sim&&!vindo&&prev<12))){FASE[s.id]=2;const aqui=lado?'Aqui '+lado:'Aqui perto';
+  poe([{id:s.id+'_p',grupo:s.id,titulo:s.n,t:f.passando.replace('AQUI',aqui),valido:val(3),nv:1}],true);return;}
+ if(st===2&&!vindo&&d>0.4){FASE[s.id]=3;poe((f.depois||[]).map((t,i)=>({id:s.id+'_d'+i,grupo:s.id,titulo:s.n,t,valido:val(8),nv:1})));}}
 function motor(){
  const p=E.pos;if(!p)return;const sim=E.modo==='sim';momentos(p);if(E.silencio&&E.silencio[0]==='t'&&Date.now()>+E.silencio.slice(1))E.silencio=null;
  E.cid=E.soCidade||AUTOC.find(c=>km(p.la,p.lo,c.la,c.lo)<c.r)||CIDS.find(c=>km(p.la,p.lo,c.la,c.lo)<c.r&&!(c.pais&&E.vel>12))||null; // no trem-bala, não entra nos bairrosE.cidade=!!E.cid;
@@ -589,15 +603,18 @@ function motor(){
  X.forEach(x=>{if(feito.has(x.id))return;const d=km(p.la,p.lo,x.la,x.lo);if(d>(sim?2.5:0.35))return;if(!sim&&!frente(x.la,x.lo)&&d>0.08)return;
   feito.add(x.id);if(E.silencio)return;poe([{id:x.id,grupo:x.id,titulo:x.n,t:x.t,valido:()=>!E.pos||km(E.pos.la,E.pos.lo,x.la,x.lo)<(sim?3:1.2)}],true);});
  // desvios: aviso entre 3 e 15 km antes da saída
- DES.forEach(s=>{if(feito.has(s.id))return;const d=km(p.la,p.lo,s.sla,s.slo);if(d>15||(!sim&&!frente(s.sla,s.slo)))return;
+ DES.forEach(s=>{if(s.fases){beira(s,p,sim);return;}if(feito.has(s.id))return;const d=km(p.la,p.lo,s.sla,s.slo);if(d>15||(!sim&&!frente(s.sla,s.slo)))return;
   feito.add(s.id);if(E.silencio)return;const kmTxt=Math.max(1,Math.round(d));
   const pre=d>3?`Daqui a uns ${kmTxt} quilômetros: `:'';
   poe(frasesNovas(s.id,s.n,[[1,pre+s.aviso],[2,s.t]],()=>!E.pos||frente(s.sla,s.slo)||km(E.pos.la,E.pos.lo,s.sla,s.slo)<3));});
  // descobertas do mapa aberto: cachoeiras, comida da roça, história
  if(AJ.desc!=='nao')DESC.forEach(c=>{if(feito.has(c.id)||!tipoOk(c))return;const d=km(p.la,p.lo,c.la,c.lo);if(d>10||(!sim&&!frente(c.la,c.lo)))return;
   feito.add(c.id);if(E.silencio)return;poe([{id:c.id,grupo:c.id,titulo:c.n,t:textoDesc(c,d),valido:()=>!E.pos||km(E.pos.la,E.pos.lo,c.la,c.lo)<14,nv:1,fi:0,laD:c.la,loD:c.lo}]);});
+ // descobertas que ficam na beira: avisar de novo na hora de passar
+ if(AJ.desc!=='nao')DESC.forEach(c=>{if(!feito.has(c.id)||feito.has(c.id+'_p')||!tipoOk(c))return;const d=km(p.la,p.lo,c.la,c.lo);if(d>0.4)return;feito.add(c.id+'_p');if(E.silencio)return;
+  const l=ladoPal(c.la,c.lo);poe([{id:c.id+'_p',grupo:c.id,titulo:c.n,t:`${l?'Aqui '+l:'Aqui perto'}: ${c.n}.`,valido:()=>!E.pos||km(E.pos.la,E.pos.lo,c.la,c.lo)<0.8,nv:1}],true);});
  // modo passeio: fora da rota, perto de uma atração
- if(E.fora)DES.forEach(s=>{if(s.la==null||feito.has(s.id+'_lá'))return;if(km(p.la,p.lo,s.la,s.lo)<1.5){feito.add(s.id+'_lá');poe([{id:s.id+'_lá',grupo:s.id,titulo:s.n,t:'Chegando: '+s.n+'. Boa visita!',valido:()=>true}],true);}});
+ if(E.fora)DES.forEach(s=>{if(s.la==null||s.fases||feito.has(s.id+'_lá'))return;if(km(p.la,p.lo,s.la,s.lo)<1.5){feito.add(s.id+'_lá');poe([{id:s.id+'_lá',grupo:s.id,titulo:s.n,t:'Chegando: '+s.n+'. Boa visita!',valido:()=>true}],true);}});
  // modo cidade
  if(E.cidade)cidadePts(p,sim);
  estado();}
